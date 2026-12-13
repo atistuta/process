@@ -126,7 +126,7 @@ export function IceridenKart({ sembol, pazar }: IceridenKartProps) {
         yenile={yenile}
         iskelet={3}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 

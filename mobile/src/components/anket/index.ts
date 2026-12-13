@@ -19,3 +19,4 @@
 
 export { AnketEkrani, type AnketEkraniProps } from './AnketEkrani';
 export { ProfilKart, type ProfilKartProps } from './ProfilKart';
+export { UygulamaTuru } from './UygulamaTuru';

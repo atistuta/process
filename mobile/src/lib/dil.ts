@@ -46,7 +46,7 @@ const SOZLUK: Record<string, { en: string; tr: string }> = {
   'alt.calendar': { en: 'Calendar', tr: 'Takvim' },
   'alt.search': { en: 'Search', tr: 'Arama' },
   // Alt sayfa açıklamaları (önizleme `.sub`).
-  'acik.universe': { en: 'Every stock in the three US indices, ranked by score.', tr: 'Üç ABD endeksindeki her hisse, skora göre sıralı.' },
+  'acik.universe': { en: 'Every stock in your lists, ranked by score.', tr: 'Listelerindeki her hisse, skora göre sıralı.' },
   'acik.news': { en: 'Stock news from your lists and general market news.', tr: 'Listelerindeki hisselerin haberleri ve genel piyasa haberleri.' },
   'acik.pulse': { en: 'Sudden moves in your lists, checked every 5 minutes, with the likely reason.', tr: 'Listelerindeki ani hareketler, 5 dakikada bir, olası nedeniyle.' },
   'acik.opps': { en: 'Stocks from your universe where several signals line up.', tr: 'Evrenindeki, birden çok sinyalin aynı yönü gösterdiği hisseler.' },
@@ -58,7 +58,7 @@ const SOZLUK: Record<string, { en: string; tr: string }> = {
   'acik.thesis': { en: 'Your own notes. You set the targets; the app adds live price and earnings dates.', tr: 'Kendi notların. Hedefi sen koyarsın; uygulama canlı fiyat ve bilanço tarihini ekler.' },
   'acik.technical': { en: 'Trend, momentum and levels for one stock.', tr: 'Tek hisse için trend, momentum ve seviyeler.' },
   'acik.fundamental': { en: 'Valuation, growth, profitability and balance sheet.', tr: 'Değerleme, büyüme, kârlılık ve bilanço.' },
-  'acik.calendar': { en: 'Dividends, earnings and economic events, day by day.', tr: 'Temettü, bilanço ve ekonomik olaylar, gün gün.' },
+  'acik.calendar': { en: 'Upcoming US economic events and Fed speeches, day by day.', tr: 'Yaklaşan ABD ekonomik olayları ve Fed konuşmaları, gün gün.' },
 };
 
 /** Yürürlükteki dil. Şimdilik sabit 'en' (bkz. başlık). */

@@ -127,7 +127,7 @@ export function SahiplerKart({ sembol, pazar }: SahiplerKartProps) {
           ? "Institutional ownership & insiders — quarterly filings"
           : "Institutional ownership — often unavailable for this market"
       }
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}
     >
       <Durum
         durum={durum}
@@ -335,7 +335,7 @@ function Islemler({ liste }: { liste: SahiplerIslem[] | null }) {
             }
           />
         ))}
-        {/* Sıralama ölçüsü EKRANDA: "en son" değil "en büyük" olduğu
+        {/* Sıralama ölçüsü EKRANDA: "en son" değil "largest" olduğu
             görünsün diye. */}
         <Text style={[type.micro, { color: colors.textFaint }]}>
           Sorted by amount, descending (from the engine) — not by date. Currency

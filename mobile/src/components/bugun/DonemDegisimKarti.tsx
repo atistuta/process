@@ -31,7 +31,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { ENDEKS_SEMBOLLER, fetchDegisim, useIstek, type DegisimSatir } from '@/api';
 import { Card, degisimSayisi, DonemSeridi, Durum, Pill, VeriYok } from '@/components';

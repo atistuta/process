@@ -67,7 +67,6 @@
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
 
 import {
   VARSAYILAN_ARALIK,
@@ -82,7 +81,6 @@ import {
 import {
   Card,
   Durum,
-  Dugme,
   FiyatGrafigi,
   ScreenShell,
   VadeSecici,
@@ -90,6 +88,7 @@ import {
 } from "@/components";
 import {
   BacktestKart,
+  Bolum,
   DegerKart,
   DegisimKart,
   AnalizKahramani,
@@ -111,7 +110,6 @@ import {
   TezKart,
   degerTuruOf,
 } from "@/components/detay";
-import { space } from "@/theme";
 
 /** Sembolün sonek'siz gövdesi — YALNIZ karşılaştırma için. */
 function anahtar(sym: string): string {
@@ -191,16 +189,7 @@ export default function HisseDetayScreen() {
   }, [router]);
 
   return (
-    <DetayKabuk sembol={sembol}>
-      <View style={styles.ustCubuk}>
-        <Dugme
-          label="‹ Back"
-          onPress={geri}
-          size="md"
-          variant="outline"
-          tone="neutral"
-        />
-      </View>
+    <DetayKabuk sembol={sembol} onGeri={geri}>
 
       {/* Sembol hiç gelmediyse istek atılmadı; 'bos' hâli bunu söyler. */}
       {!sembol ? (
@@ -226,7 +215,7 @@ export default function HisseDetayScreen() {
               bekleme boyunca vadeyi değiştiremezdi. */}
           <Card
             title="Horizon"
-            subtitle="Which engine window to query — technical score, plan and history follow this choice."
+            subtitle="Short, medium or long term — the technical score, plan and history follow this choice."
           >
             <VadeSecici deger={vade} onDegis={setVade} />
           </Card>
@@ -271,7 +260,7 @@ export default function HisseDetayScreen() {
             yenile={yenile}
             iskelet={3}
             sekil="skor"
-            bosMetin="Sembol bekleniyor."
+            bosMetin="Waiting for a ticker."
           />
 
           {durum === "veri" && !satir ? (
@@ -299,110 +288,65 @@ export default function HisseDetayScreen() {
                   ise HIC YOKTU. Pazar burada da cagirandan
                   gidiyor; ekran pazar CIKARIMI yapmiyor. */}
               <DetayEylemler sembol={sembol} market={satir.market} />
-              {/* ANALYZE TURUNUN DISINDA, EN USTTE: "bu sirket ne
-                  yapiyor?" sorusunun cevabi native detayda HIC
-                  YOKTU — kullanici tanimadigi bir sembolde skoru
-                  okuyordu. Teknik/temel kartlardan ONCE duruyor
-                  cunku webde de bolum ust tarafta. Pazar BURAYA
-                  GECMIYOR: kunye ucu sembolun kendi yazimiyla
-                  calisiyor ve kart ters pazar denemesi YAPMIYOR. */}
-              <SirketKart sembol={sembol} />
-              {/* ANALYZE TURUNUN DIŞI: dönem değişimleri `AnalyzeRow`da
-                  HİÇ YOK, kendi ucu var (`/api/degisim`). Webin hisse
-                  sayfasındaki değişim paneli (`fillSpChanges`); native
-                  detayda KARŞILIĞI YOKTU — şerit yalnız liste bloğunda
-                  duruyordu. WEB SIRASI KORUNDU: künye → şirket → değişim.
-                  SKORA GİRMEZ. PAZAR ÇAĞIRANDAN GİDİYOR; ekran pazar
-                  ÇIKARIMI yapmıyor. */}
-              <DegisimKart sembol={sembol} market={satir.market} />
-              <TeknikKart satir={satir} />
-              {/* ANALYZE TURUNUN DISI (PROcess): ayni sembolun KISA /
-                  ORTA / UZUN penceresindeki teknik skoru yan yana.
-                  TEKNIK KARTIN HEMEN ALTINDA: ust kart SECILI vadenin
-                  dokumu, bu kart ayni olcumun vadeye gore degisimi.
-                  Tur DUGMEYLE atiliyor (her pencere ayri bir
-                  `/api/score` turu); secili pencere yeniden
-                  SORULMUYOR, elde duran kayit veriliyor. Sembol
-                  `satir.sym` DEGIL ekranin cozdugu `sembol`: BIST'te
-                  `.IS` soneki gerekiyor (yukaridaki not). */}
-              <RejimKart
-                sembol={sembol}
-                market={satir.market}
-                seciliVade={vade}
-                satir={satir}
-              />
-              {/* `sembol` AYRICA VERİLİYOR: kart piyasa değeri için
-                  künye ucuna kendi turunu atıyor ve o uç BIST'te `.IS`
-                  sonekini istiyor — `satir.sym` o soneki taşımayabilir
-                  (yukarıdaki ".IS GERİ KAZANIMI" notu). */}
-              <TemelKart satir={satir} sembol={sembol} />
-              {/* 📐 Benjamin Graham's Formula — FİYAT BELİRTECİ, SKOR
-                  DEĞİL. TemelKart'tan HEMEN SONRA, ÇÜNKÜ aynı temel
-                  veriden (HBK, defter değeri, büyüme) besleniyor; ama
-                  AYRI kart, çünkü bileşke skora GİRMİYOR. Kendi ucu
-                  YOK: `satir.analiz.graham` ekranin elindeki turdan
-                  geliyor (yukarıdaki "NEDEN TEK İSTEK" kuralı). */}
-              <GrahamKart satir={satir} />
-              <TezKart satir={satir} />
-              <RiskOdulKart satir={satir} />
-              {/* ANALYZE TURUNUN DIŞI: kendi ucu, kendi zaman aşımı,
-                  kendi `Durum` gövdesi (gerekçesi BacktestKart'ta).
-                  Sembol `satir.sym` DEĞİL, ekranın çözdüğü `sembol`:
-                  BIST'te `.IS` soneki ucun doğru pazarı bulması için
-                  gerekiyor (yukarıdaki ".IS GERİ KAZANIMI" notu). */}
-              <BacktestKart sembol={sembol} market={satir.market} vade={vade} />
-              {/* ANALYZE TURUNUN DIŞI (ŞERİT F): temettü alanları
-                  `/api/yfin` künyesinde, `AnalyzeRow`da HİÇ YOK. Kendi
-                  ucu, kendi zaman aşımı, kendi `Durum` gövdesi —
-                  `BacktestKart` ile aynı gerekçe. Sembol yine ekranın
-                  çözdüğü `sembol`: BIST'te `.IS` soneki künye ucunun
-                  doğru kaydı bulması için gerekiyor. */}
-              <TemettuKart sembol={sembol} />
-              {/* ANALYZE TURUNUN DISI: webdeki "Katalizor / Risk"
-                  satirinin YAKLASAN TEMETTU bacagi. Gun farki ve 45 gun
-                  esigi webde TARAYICIDA hesaplaniyordu -> karar motora,
-                  hesap `/api/katalizor` ucuna tasindi; kart yalniz
-                  KAPALI KOD okuyor. TEMETTUKART'IN HEMEN ALTINDA: ust
-                  kart ham tarihleri, bu kart EN YAKIN tarihi, kalan gun
-                  sayisini ve bandini basiyor. Oynaklik bacagi
-                  `RiskOdulKart`ta — ayni ATR iki kez istenmiyor.
-                  SKORA GIRMEZ. PAZAR BURADAN GIDIYOR. */}
-              <KatalizorKart sembol={sembol} pazar={satir.market} />
-              {/* ANALYZE TURUNUN DISI: webde bu bolum
-                  TARAYICIDA hesaplaniyordu (`fillSpWhy`) ve native'e
-                  tasinamiyordu — karar motora, hesap `/api/neden`
-                  ucuna tasindi, kart yalniz KAPALI KOD okuyor.
-                  HABERDEN ONCE duruyor: bugunku hareketin OZETI, ve
-                  mansetleri okumadan once "ne oldu?" sorusuna
-                  cevabi o veriyor. SKORA GIRMEZ — kart bunu ekranda
-                  yaziyor. PAZAR BURADAN GIDIYOR; kart pazar
-                  CIKARIMI yapmiyor. */}
-              <HareketKart sembol={sembol} pazar={satir.market} />
-              {/* ANALYZE TURUNUN DIŞI: haber alanları `AnalyzeRow`da HİÇ
-                  YOK, haber ucu ayrı `maxDuration` kademesinde —
-                  `BacktestKart`/`TemettuKart` ile aynı gerekçe. Webdeki
-                  hisse sayfasının "Gelişmeler" bölümünün (app.js:7923)
-                  native karşılığı; detay ekranında KARŞILIĞI YOKTU.
-                  PAZAR BURADAN GİDİYOR: uç `market`i SEMBOL pazarı
-                  olarak alıyor ve kart pazar ÇIKARIMI yapmıyor. */}
-              <HaberKart sembol={sembol} market={satir.market} />
-              {/* ANALYZE TURUNUN DIŞI: içeriden işlem bildirimleri
-                  `AnalyzeRow`da HİÇ YOK, kendi ucu var. TEMEL SKORA
-                  DAHİL DEĞİL (kullanıcı tercihi) — kart bunu ekranda
-                  yazıyor. PAZAR BURADAN GİDİYOR: US ayağı SEC Form 4,
-                  BIST ayağı KAP bildirimi okuyor; kart pazar ÇIKARIMI
-                  yapmıyor. Haberden SONRA duruyor: ikisi de "ne oldu?"
-                  bölümü ama bu AYNI uçtan değil. */}
-              <IceridenKart sembol={sembol} pazar={satir.market} />
-              {/* ANALYZE TURUNUN DIŞI: sahiplik tabloları `AnalyzeRow`da
-                  HİÇ YOK, kendi ucu var (`/api/sahipler`). Webin
-                  "Sahipler" paneli; native detayda KARŞILIĞI YOKTU.
-                  TEMEL SKORA DAHİL DEĞİL — çeyreklik bildirim, gecikmeli;
-                  kart bunu ekranda yazıyor. İçeridenin HEMEN ALTINDA,
-                  çünkü ikisi de "bu hisseyi kim tutuyor?" sorusunun
-                  parçası; ama AYRI uçlar. PAZAR ÇAĞIRANDAN GİDİYOR:
-                  kart pazar ÇIKARIMI yapmıyor. */}
-              <SahiplerKart sembol={sembol} pazar={satir.market} />
+              {/* KATLANIR BÖLÜMLER (2026-12-13): 15+ kart tek sütunda "gözü
+                  yoruyordu". Kartlar konu başlıkları altında; kapalı bölüm
+                  ağ turu atmaz (bkz. Bolum). Kart sırası ve kart içi
+                  gerekçeler değişmedi — her kart kendi dosyasında. */}
+              <Bolum
+                baslik="Company & performance"
+                ozet="What the company does, and how the price moved over each period."
+              >
+                <SirketKart sembol={sembol} />
+                <DegisimKart sembol={sembol} market={satir.market} />
+              </Bolum>
+              <Bolum
+                baslik="Technical analysis"
+                ozet="Trend, momentum and volume behind the technical score, per horizon."
+              >
+                <TeknikKart satir={satir} />
+                <RejimKart
+                  sembol={sembol}
+                  market={satir.market}
+                  seciliVade={vade}
+                  satir={satir}
+                />
+              </Bolum>
+              <Bolum
+                baslik="Fundamentals & valuation"
+                ozet="Profitability, growth, balance sheet and the Graham value marker."
+              >
+                <TemelKart satir={satir} sembol={sembol} />
+                <GrahamKart satir={satir} />
+              </Bolum>
+              <Bolum
+                baslik="Thesis, risk & levels"
+                ozet="The engine's read in plain words, risk/reward levels and how the score did historically."
+              >
+                <TezKart satir={satir} />
+                <RiskOdulKart satir={satir} />
+                <BacktestKart sembol={sembol} market={satir.market} vade={vade} />
+              </Bolum>
+              <Bolum
+                baslik="News & today's move"
+                ozet="Why it is moving today and the latest headlines for this company."
+              >
+                <HareketKart sembol={sembol} pazar={satir.market} />
+                <HaberKart sembol={sembol} market={satir.market} />
+              </Bolum>
+              <Bolum
+                baslik="Dividends & upcoming events"
+                ozet="Dividend history and the nearest scheduled dates."
+              >
+                <TemettuKart sembol={sembol} />
+                <KatalizorKart sembol={sembol} pazar={satir.market} />
+              </Bolum>
+              <Bolum
+                baslik="Ownership & insiders"
+                ozet="Insider trades and the largest holders — not part of any score."
+              >
+                <IceridenKart sembol={sembol} pazar={satir.market} />
+                <SahiplerKart sembol={sembol} pazar={satir.market} />
+              </Bolum>
               {/* DEĞER UCU HİSSE ÖLÇMÜYOR: yalnız metal/kripto. Kartı
                   hisse sembolünde HİÇ basmıyoruz — her hissede "bu uç
                   bunu ölçmüyor" kutusu göstermek ekranı gürültüye
@@ -424,15 +368,18 @@ export default function HisseDetayScreen() {
  */
 function DetayKabuk({
   sembol,
+  onGeri,
   children,
 }: {
   sembol: string | null;
+  onGeri: () => void;
   children: React.ReactNode;
 }) {
   return (
     <ScreenShell
-      title={sembol ?? "Hisse"}
-      subtitle="Technical, fundamental, thesis and levels in one round — all numbers from the engine API."
+      title={sembol ?? "Stock"}
+      onGeri={onGeri}
+      subtitle="Scores up top; tap a section below to open the details."
       note="Scores, bands and levels are computed by the engine; this screen only formats them."
     >
       {children}
@@ -440,6 +387,3 @@ function DetayKabuk({
   );
 }
 
-const styles = StyleSheet.create({
-  ustCubuk: { flexDirection: "row", alignItems: "center", gap: space.sm },
-});

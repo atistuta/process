@@ -40,7 +40,8 @@
 // =====================================================================
 
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { fetchRadar, useIstek, type RadarTema } from '@/api';
 import { Card, Durum, Pill, VeriYok } from '@/components';
@@ -212,13 +213,9 @@ function TemaSatiri({
           {temaAdi(tema)}
         </Text>
         <View style={styles.bosluk} />
-        {/* Haber dili uçtan ('tr' | 'en' ölçüldü, küme kapalı değil). */}
-        <Pill label={tema.dil || 'tone not given'} tone="neutral" glyph={null} size="sm" />
       </View>
 
-      <Text style={[type.micro, { color: colors.textDim }]}>
-        {'news query: ' + (tema.sorgu || 'not given')}
-      </Text>
+      {/* Ham haber sorgusu (TR/EN karisik) kullaniciya gosterilmez. */}
 
       {etkiler.length ? (
         <View style={styles.cipler}>

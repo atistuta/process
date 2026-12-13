@@ -49,7 +49,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchGundemKonsept,
@@ -125,7 +126,7 @@ export function NedenBesleyici() {
             // Düşen kalemler SESSİZ GEÇMİYOR: hangi sembol, hangi kodla.
             (hareketDusen.length
               ? ' · unavailable: ' +
-                hareketDusen.map((d) => d.symbol + ' (' + d.kod + ')').join(', ')
+                hareketDusen.map((d) => d.symbol + ' (' + (({ mum_az: 'too few candles', adim_uygun_degil: 'interval not supported' } as Record<string, string>)[d.kod] ?? d.kod) + ')').join(', ')
               : '') +
             '. Significance threshold is set by the engine.'}
         </Text>

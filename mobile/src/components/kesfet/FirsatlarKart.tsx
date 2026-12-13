@@ -75,6 +75,13 @@ import {
 } from "@/lib/format";
 import { FIRSAT_SOZLUK, sozluktenSec } from "@/lib/sozluk";
 import { hitSlopMin, numeric, radius, space, type, useTheme } from "@/theme";
+import { TA_ETIKET } from "@/components/detay/TeknikKart";
+
+/** Seviye fiyatın üstündeyse ▲, altındaysa ▼ — yalnız görüntü yönü, hesap yok. */
+function yonOku(v: number | null | undefined, fiyat: number | null | undefined): string {
+  if (typeof v !== "number" || typeof fiyat !== "number") return "";
+  return v >= fiyat ? "▲ " : "▼ ";
+}
 
 export type FirsatlarKartProps = {
   /** `/api/recommend` turunun satırları. Kart bunu KENDİ çekmiyor. */
@@ -275,7 +282,7 @@ function FirsatSatiri({
         {/* Oranın kendisi: etiket metinle yazılı ki rozet rengi tek
             taşıyıcı olmasın. */}
         <Text style={[type.smallBold, styles.num, { color: colors.vurgu }]}>
-          {"rr " + (rr === null ? EMPTY : formatOran(rr))}
+          {"R/R " + (rr === null ? EMPTY : formatOran(rr))}
         </Text>
       </View>
 
@@ -335,7 +342,7 @@ function FirsatSatiri({
         <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
           {"contributions: " +
             dokumIlk
-              .map((d) => d.key + " " + formatScore(d.score))
+              .map((d) => (TA_ETIKET[d.key] ?? d.key) + " " + formatScore(d.score))
               .join("  ·  ") +
             (dokumKalan > 0
               ? "  ·  +" + String(dokumKalan) + " more indicators"
@@ -349,9 +356,9 @@ function FirsatSatiri({
             {"price " + formatPrice(sv.price, birim)}
           </Text>
           <Text style={[type.micro, styles.num, { color: colors.textFaint }]}>
-            {"▲ target " +
+            {yonOku(sv.target, sv.price) + "target " +
               formatPrice(sv.target, birim) +
-              "   ▼ stop " +
+              "   " + yonOku(sv.stop, sv.price) + "stop " +
               formatPrice(sv.stop, birim)}
           </Text>
         </>

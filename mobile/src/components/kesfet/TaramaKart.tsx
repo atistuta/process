@@ -40,7 +40,8 @@
 // =====================================================================
 
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchTarama,
@@ -100,6 +101,20 @@ const NEDEN_AD: Record<string, string> = {
 };
 
 /** Ölçüt rozetinin metni. `na` = ÖLÇÜLEMEDİ, "nötr" DEĞİL. */
+/** Motorun ölçüt adı (Türkçe kısaltma) → görüntü adı. YALNIZ ad çevirisi. */
+const OLCUT_AD: Readonly<Record<string, string>> = {
+  'F/K': 'P/E',
+  'İleri F/K': 'Forward P/E',
+  'PD/DD': 'P/B',
+  'FD/FAVÖK': 'EV/EBITDA',
+  'Temettü': 'Dividend yield',
+  'Gelir büy.': 'Revenue growth',
+  PEG: 'PEG',
+  ROE: 'ROE',
+  'Net marj': 'Net margin',
+  'Borç/Öz': 'Debt/Equity',
+};
+
 const OLCUT_CLS_AD: Record<string, string> = {
   pass: 'meets',
   mid: 'borderline',
@@ -292,7 +307,7 @@ function TaramaSatiri({
           {sonuc.olcutler.map((o: TaramaOlcut, i) => (
             <Pill
               key={o.ad + ':' + i}
-              label={o.ad + ' — ' + (OLCUT_CLS_AD[o.cls] ?? o.cls)}
+              label={(OLCUT_AD[o.ad] ?? o.ad) + ' — ' + (OLCUT_CLS_AD[o.cls] ?? o.cls)}
               tone="neutral"
               variant="outline"
               glyph={null}

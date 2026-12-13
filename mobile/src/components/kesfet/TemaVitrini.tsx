@@ -20,7 +20,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { fetchRadar, useIstek, type RadarTema } from '@/api';

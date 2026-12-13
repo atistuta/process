@@ -16,8 +16,9 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 
 import { listeOlustur } from '@/api/liste';
 import { Card, Dugme } from '@/components';
@@ -34,6 +35,13 @@ export function YeniListeKart({ mevcutSayi }: YeniListeKartProps) {
   // `null` = henüz yazma denenmedi; boş dizge BASILMAZ.
   const [bildirim, setBildirim] = useState<string | null>(null);
   const [tamam, setTamam] = useState<string | null>(null);
+
+  // "… created." kalıcı değil: 4 sn sonra silinir (liste silinince bayat kalmasın).
+  useEffect(() => {
+    if (!tamam) return;
+    const t = setTimeout(() => setTamam(null), 4000);
+    return () => clearTimeout(t);
+  }, [tamam]);
 
   const olustur = () => {
     const istenen = ad.trim();

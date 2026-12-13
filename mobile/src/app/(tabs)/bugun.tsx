@@ -165,7 +165,7 @@ function abdMansetleri<T extends { title: string }>(m: T[]): T[] {
 
 /** Yakınlık durumu — SABİT KÜME (motor), yalnız Türkçeye çevriliyor. */
 const DURUM_METIN: Record<string, string> = {
-  in: "inside buy zone",
+  in: "inside entry band",
   below: "below zone",
   near: "near zone",
   far: "far from zone",
@@ -280,8 +280,8 @@ export default function BugunScreen() {
           <VixBolumu />
 
           <Card
-            title="Closest to buy zone"
-            subtitle="Ranked by distance to buy zone, in typical daily moves"
+            title="Closest to entry band"
+            subtitle="Ranked by distance to the entry band, in typical daily moves"
             right={
               durum === "veri" && veri ? (
                 <Pill
@@ -348,7 +348,7 @@ export default function BugunScreen() {
                 // kutu: ayrı bir metin yazmak beşinci bir anlatım olurdu.
                 <VeriYok
                   kartsiz
-                  metin="Nothing to rank (buy zone or price unavailable)."
+                  metin="Nothing to rank (entry band or price unavailable)."
                 />
               )
             ) : null}
@@ -636,7 +636,7 @@ function MakroNabizKarti() {
           // RSS tarayamadığı için 'sunucu' bekleniyor, ama yazan değer
           // cevaptan okunuyor — varsayılmıyor.
           <Pill
-            label={"source: " + veri.kaynak}
+            label={veri.kaynak === "sunucu" ? "source: server" : veri.kaynak === "istemci" ? "source: device" : "source: " + veri.kaynak}
             tone="info"
             glyph={null}
             size="sm"
@@ -774,7 +774,7 @@ function MakroNabizKarti() {
             // (`eksik`), biz bir liste uydurmuyoruz.
             <Text style={[type.micro, { color: colors.textDim }]}>
               {"Cycle phase unavailable — missing inputs: " +
-                (veri.eksik.join(", ") || "not reported") +
+                (veri.eksik.map((k: string) => ({ genislik: "market breadth", enflasyonBaskisi: "inflation pressure", risk: "risk appetite" } as Record<string, string>)[k] ?? k).join(", ") || "not reported") +
                 ". No source for these yet; no placeholder numbers."}
             </Text>
           )}

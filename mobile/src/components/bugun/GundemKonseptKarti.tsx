@@ -53,7 +53,8 @@
 // =====================================================================
 
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchGundemKonsept,

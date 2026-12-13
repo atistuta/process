@@ -77,3 +77,26 @@ bundleId/package `com.sabahbulteni.app`, slug `sabah-bulteni` (EAS projectId'ye 
 `day-starter.vercel.app` alan adi, sunucu UA dizgeleri. bundleId ASC kaydindan SONRA degismez -> karar kullanicinin.
 Deploy sonrasi OLCULDU: `/api/chart?symbol=^VIX` -> `vix` {son 21.67, bolge "yuksek", adet 23};
 / ve /gizlilik basligi "PROcess". Push oncesi uzak 13 poller commit'i (yalniz worker/) merge ile alindi, rebase yok.
+
+## 2026-12-13 — integration testi + tur (commitlenmedi)
+- Yaris: `depoBaslat` _layout'ta; anket tekrar acilma (surucuAl) duzeldi.
+- Etiket/ceviri temizligi: Watchlist gorunen adi (`listeAdiGoster`), "created" mesaji 4 sn, Universe/Calendar aciklamalari, Tez sembol dogrulama (1-5 harf, maxLength 8), Arama Enter'da sirket adi ipucu, Takvim tek disclaimer + dev satiri kalkti.
+- Uygulama turu: `components/anket/UygulamaTuru.tsx` (6 sayfa), bayrak `turGorulduDepo` = `sb:tour:seen`; kapi anketten sonra; Profil > About "Replay app tour". Onizlemede: goster / gec / reload'da kapali / yeniden ac dogrulandi.
+- tsc EXIT 0; mobil testler taban ile ayni (format 34/73, liste 11/47, depo 1/78).
+- Bekleyen: Apple+e-posta giris (expo-apple-authentication bagimlilik onayi), rakip arastirmasi, liste-test seed assert guncellemesi.
+
+### 2026-12-13 (b) — Responsive + rakip dersleri
+- `components/Metin.tsx`: Text/TextInput sarmalayıcı, `maxFontSizeMultiplier=1.3`, TextInput `minWidth:0`. 71 dosya codemod ile buraya bağlandı (react-native'den Text/TextInput import ETME).
+- 320×568 + 1.3× yazı taramasında taşmalar düzeltildi (IzlemeKarti endeks kutusu, KarsilastirKart durum metni, profil satır değeri/tema segmenti, YeniListeKart düğmesi). FiyatGrafigi alt başlığındaki `/api/chart` sızıntısı kaldırıldı.
+- Rakip dersleri: `docs/rakip-tasarim-dersleri.md`. Uygulanan: Horizon alt başlığı sade dil; profil stil etiketi "Maximum growth" (tekrar giderildi).
+
+## 2026-12-13 (c) — Giriş (Apple + e-posta kodu) + hesap silme
+- `src/api/supabase.ts` oturum artık kalıcı (AsyncStorage + AppState auto-refresh).
+- `src/api/hesap.ts`: `useOturum`, `appleIleGiris` (signInWithIdToken), `epostaKoduGonder/Dogrula` (6 haneli OTP), `cikisYap`, `hesabiSil` (rpc `delete_account`).
+- `src/components/hesap/HesapKart.tsx` Profil'de; Supabase anahtarı yoksa kart GİZLİ, kimlik "Sign-in is coming soon".
+- app.json: `ios.usesAppleSignIn` + `expo-apple-authentication` (~57.0.2) eklentisi.
+- `supabase/migrations/0001_delete_account.sql` + `supabase/README.md` (kurulum adımları). privacy.html §1a eklendi.
+- Listeler hâlâ cihazda; hesap yalnız kimlik. Eksik: silmede Apple token revoke yok.
+- YAPILDI: Supabase projesi `gapqtgadepiwgkjajfhq` (Tokyo); delete_account SQL çalıştı (anon → 42501, doğru); Apple sağlayıcı açık (Client ID com.sabahbulteni.app); OTP uzunluğu 6; publishable key `.env.local` + EAS production env'de; eas.json production `environment: production`.
+- KARAR: bu build YALNIZ Apple. E-posta kodu özel SMTP ister (varsayılan postacı yalnız link yollar, şablon kilitli, yalnız ekip adreslerine gider) → `EXPO_PUBLIC_AUTH_EMAIL=1` bayrağı arkasında kapalı. Web'de (Apple yok) kart gizli.
+- App Store gizlilik etiketi: hesap açılınca "Contact Info → Email (App Functionality, linked)" eklenmeli.

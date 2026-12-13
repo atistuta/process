@@ -44,7 +44,8 @@
 // =====================================================================
 
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { Card } from './Card';
 import { Dugme } from './Dugme';

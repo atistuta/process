@@ -15,7 +15,8 @@
 // =====================================================================
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { gutter, radius, space, type, useTheme } from '@/theme';
 

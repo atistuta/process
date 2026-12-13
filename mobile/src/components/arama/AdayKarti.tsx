@@ -67,7 +67,8 @@
 // =====================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { fetchArama, useIstek, type AramaAday } from '@/api';
 import { Card, Durum, OlcemedimKutu, VeriYok } from '@/components';
@@ -109,7 +110,7 @@ export function AdayKarti({ terim }: AdayKartiProps) {
   const gizli = tumu.length - abd.length;
 
   return (
-    <Card title={durum === 'veri' && veri ? abd.length + ' stocks' : 'Stocks'}>
+    <Card title={durum === 'veri' && veri ? abd.length + (abd.length === 1 ? ' stock' : ' stocks') : 'Stocks'}>
       <Durum
         durum={durum}
         hata={hata}

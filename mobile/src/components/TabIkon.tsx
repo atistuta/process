@@ -68,7 +68,7 @@ export function TabIkon({ ad, color, size = 24 }: TabIkonProps) {
 
       {ad === 'bugun' ? (
         <>
-          {/* Yayın/nabız: merkezden yayılan iki yay — "bugün ne oluyor". */}
+          {/* Yayın/nabız: merkezden yayılan iki yay — "what is happening today". */}
           <Circle cx={12} cy={12} r={2} fill={color} stroke="none" />
           <Path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2" {...ortak} />
           <Path d="M16.6 7.4a6.5 6.5 0 0 1 0 9.2" {...ortak} />

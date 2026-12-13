@@ -45,7 +45,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import type { ApiError, IstekDurum, YfinKunye, YfinResponse } from '@/api';
 import { Card, Dugme, Durum, Pill, VeriYok } from '@/components';

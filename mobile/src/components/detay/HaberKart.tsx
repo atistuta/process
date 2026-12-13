@@ -16,7 +16,7 @@
 //
 //  AYNI UÇ, AYNI KİP: `/api/news?symbols=…` çoklu-sembol kipi
 //  (`fetchHisseHaberleri`) TEK sembolle de çağrılabiliyor; uç satır
-//  başına sayaç döndürüyor, bu yüzden "haber yok" ile "ölçemedim"
+//  başına sayaç döndürüyor, bu yüzden "no news" ile "unavailable"
 //  ayrımı tek sembolde de UÇTAN geliyor — istemci karar vermiyor.
 //
 //  NEDEN ANALYZE TURUNUN DIŞI: haber alanları `AnalyzeRow`da HİÇ YOK ve
@@ -84,7 +84,7 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
 
   const eksik = haberOlcumEksik(veri ?? null);
   // TEK sembol sorulduğu için satır da tek; yine de DİZİDEN okunuyor —
-  // uç boş dizi döndürebilir ve o hâl "ölçemedim" DEĞİL, cevapsızlık.
+  // uç boş dizi döndürebilir ve o hâl "unavailable" DEĞİL, cevapsızlık.
   const satirlar: SembolHaberSatiri[] = veri?.semboller ?? [];
   const satir: SembolHaberSatiri | null = satirlar[0] ?? null;
   const maddeler: HaberMadde[] = veri?.maddeler ?? [];
@@ -98,7 +98,7 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
         kartsiz
         iskelet={3}
         sekil="metin"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
       />
 
       {/* Rozet MANŞETLERİN ÜSTÜNDE: eksik taramayı başlıkları okuduktan
@@ -118,7 +118,7 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
         />
       ) : null}
 
-      {/* SATIRIN KENDİ ÖLÇÜMÜ: "haber yok" ile "ölçemedim" ayrı cümle,
+      {/* SATIRIN KENDİ ÖLÇÜMÜ: "no news" ile "unavailable" ayrı cümle,
           ikisi de UÇTAN (`tam` / `adet`). */}
       {durum === "veri" && satir && !satir.tam ? (
         <View style={styles.not}>
@@ -134,7 +134,7 @@ export function HaberKart({ sembol, market, limit }: HaberKartProps) {
       ) : null}
 
       {/* Uç sembolü hiç döndürmediyse satır YOK: sorulmuş ama cevapta
-          karşılığı olmayan bir ölçüm; "haber yok" demek uydurma olurdu. */}
+          karşılığı olmayan bir ölçüm; "no news" demek uydurma olurdu. */}
       {durum === "veri" && veri && !satir ? (
         <VeriYok kartsiz metin={"No headlines returned for this ticker."} />
       ) : null}

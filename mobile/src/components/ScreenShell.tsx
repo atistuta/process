@@ -25,7 +25,9 @@
 // =====================================================================
 
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Disclaimer } from './Disclaimer';
@@ -60,6 +62,15 @@ export type ScreenShellProps<K extends string = string> = {
    * `null` → boş (ör. profil ekranının kendisi kendi "Done"unu verir).
    */
   sagUst?: ReactNode | null;
+  /**
+   * Verilirse başlığın ÜSTÜNDE iOS düzeninde belirgin bir geri düğmesi
+   * (‹ chevron + metin, 44pt) çizilir. Detay ekranları (hisse, kripto,
+   * metal) için — 2026-12-13 cihaz testi: eski çerçeveli küçük düğme
+   * "çok belirsiz" bulundu.
+   */
+  onGeri?: () => void;
+  /** Geri düğmesinin metni; varsayılan "Back". */
+  geriEtiket?: string;
 };
 
 export function ScreenShell<K extends string = string>({
@@ -74,6 +85,8 @@ export function ScreenShell<K extends string = string>({
   subEtiket,
   onSub,
   sagUst,
+  onGeri,
+  geriEtiket = 'Back',
 }: ScreenShellProps<K>) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -98,6 +111,26 @@ export function ScreenShell<K extends string = string>({
     // listesini (FlatList) taşıyor; esneklik zinciri kesilirse liste 0
     // yükseklikte kalır (ÖLÇÜLDÜ: web lab'da boş sayfa).
     <View style={[styles.icerik, !scroll && styles.icerikEsnek]}>
+      {onGeri ? (
+        <Pressable
+          onPress={onGeri}
+          accessibilityRole="button"
+          accessibilityLabel={geriEtiket}
+          hitSlop={8}
+          style={({ pressed }) => [styles.geri, { opacity: pressed ? 0.5 : 1 }]}>
+          <Svg width={13} height={22} viewBox="0 0 13 22">
+            <Path
+              d="M11 2 2 11l9 9"
+              stroke={colors.vurgu}
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </Svg>
+          <Text style={[styles.geriYazi, { color: colors.vurgu }]}>{geriEtiket}</Text>
+        </Pressable>
+      ) : null}
       <View style={styles.baslikSatir}>
         <View style={styles.baslikYigin}>
           {eyebrow ? (
@@ -161,6 +194,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   // Başlık + sağ üst eylem: iOS büyük-başlık deseni (alt hizalı).
+  geri: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start', paddingRight: space.md, marginBottom: 2 },
+  geriYazi: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.3 },
   baslikSatir: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   gok: { width: '100%', marginTop: 12 },
   altBaslik: { fontSize: 17, lineHeight: 24, letterSpacing: -0.3, marginTop: 12, marginBottom: 26 },

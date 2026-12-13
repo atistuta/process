@@ -57,7 +57,8 @@
 // =====================================================================
 
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 
 import {
   DEGISIM_DONEM_ALANLARI,
@@ -80,7 +81,7 @@ import {
   type ListeOge,
 } from '@/api/liste';
 import { Card, Durum, Dugme, OlcumEksikRozet, Pill } from '@/components';
-import { formatPercent, formatPrice } from '@/lib/format';
+import { formatPercent, formatPrice, listeAdiGoster } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
 import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
@@ -146,7 +147,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
   const [adAcik, setAdAcik] = useState(false);
   const [silSoruldu, setSilSoruldu] = useState(false);
   const [kod, setKod] = useState('');
-  const [yeniAd, setYeniAd] = useState(kayit.name);
+  const [yeniAd, setYeniAd] = useState(listeAdiGoster(kayit.name));
   // `null` = henüz bir yazma denenmedi. Boş dizge BASILMAZ.
   const [bildirim, setBildirim] = useState<string | null>(null);
 
@@ -201,7 +202,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
 
   return (
     <Card
-      title={kayit.name}
+      title={listeAdiGoster(kayit.name)}
       subtitle={kayit.items.length + (kayit.items.length === 1 ? ' stock' : ' stocks')}
       right={
         <Dugme
@@ -281,7 +282,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               tone="neutral"
               onPress={() => {
                 setAdAcik((v) => !v);
-                setYeniAd(kayit.name);
+                setYeniAd(listeAdiGoster(kayit.name));
                 setBildirim(null);
               }}
             />
@@ -304,9 +305,9 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
             <Text style={[type.micro, { color: colors.vurgu }]}>
               {varsayilan
                 ? '"' +
-                  kayit.name +
+                  listeAdiGoster(kayit.name) +
                   '" is your main list. Deleting it also empties the top of this tab. Tap again to confirm.'
-                : '"' + kayit.name + '" will be deleted. Tap again to confirm.'}
+                : '"' + listeAdiGoster(kayit.name) + '" will be deleted. Tap again to confirm.'}
             </Text>
           ) : null}
 
@@ -328,7 +329,7 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
                   yaz(listeyeEkle(kayit.id, kod));
                   setKod('');
                 }}
-                accessibilityLabel={'Ticker to add to ' + kayit.name}
+                accessibilityLabel={'Ticker to add to ' + listeAdiGoster(kayit.name)}
                 style={[
                   styles.alan,
                   type.body,

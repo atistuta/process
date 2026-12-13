@@ -51,7 +51,8 @@
 // =====================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchRecommend,
@@ -190,7 +191,7 @@ export default function EvrenScreen() {
                     </Text>
                   ) : null}
                   <Text style={[type.micro, { color: colors.textFaint }]}>
-                    {'Horizon: ' + veri.vade + ' · engine ' + veri.surum.motor}
+                    {'Horizon: ' + (({ kisa: 'short term', orta: 'medium term', uzun: 'long term' } as Record<string, string>)[veri.vade] ?? veri.vade)}
                   </Text>
                 </View>
               ) : null}

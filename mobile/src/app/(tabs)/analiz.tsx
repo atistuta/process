@@ -537,7 +537,7 @@ export default function AnalizScreen() {
                     subtitle="Distance ratio only — NOT a probability"
                   >
                     <Text style={[type.small, { color: colors.text }]}>
-                      {"▲ kâr-al mesafesi " +
+                      {"▲ distance to upper band " +
                         formatPercent(satir.plan.riskOdul.sellUpPct)}
                     </Text>
                     <Text style={[type.small, { color: colors.text }]}>
@@ -545,7 +545,7 @@ export default function AnalizScreen() {
                         formatPercent(satir.plan.riskOdul.brkPct)}
                     </Text>
                     <Text style={[type.small, { color: colors.textDim }]}>
-                      {"Oran: " +
+                      {"Ratio: " +
                         (typeof satir.plan.riskOdul.rrRatio === "number"
                           ? satir.plan.riskOdul.rrRatio.toFixed(1) +
                             "× (reward per 1 risk)"
@@ -656,10 +656,10 @@ function SeviyeKart({
       : "unavailable";
 
   const satirlar: [string, string][] = [
-    ["Buy zone", bant(seviye.buyZone as number[] | null)],
-    ["Take-profit zone", bant(seviye.sellZone as number[] | null)],
-    ["Hedef", formatPrice(seviye.target, kur)],
-    ["Zarar kes", formatPrice(seviye.stop, kur)],
+    ["Entry band", bant(seviye.buyZone as number[] | null)],
+    ["Upper band", bant(seviye.sellZone as number[] | null)],
+    ["Target", formatPrice(seviye.target, kur)],
+    ["Stop", formatPrice(seviye.stop, kur)],
     [
       "SMA50 / SMA200",
       formatPrice(seviye.sma50, kur) + " / " + formatPrice(seviye.sma200, kur),

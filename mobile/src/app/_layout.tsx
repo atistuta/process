@@ -73,8 +73,17 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { bildirimDokunusDinle, bildirimOnYuzKur, bildirimOtomatikBaslat } from '@/api/bildirim';
-import { profilKararVerildiMi, profilYukle, useProfil, useProfilHazir } from '@/api/depo';
-import { AnketEkrani } from '@/components/anket';
+import {
+  depoBaslat,
+  profilKararVerildiMi,
+  profilYukle,
+  turGorulduDepo,
+  useProfil,
+  useProfilHazir,
+  useTur,
+  useTurHazir,
+} from '@/api/depo';
+import { AnketEkrani, UygulamaTuru } from '@/components/anket';
 import { hisseAc } from '@/lib/gezinme';
 import { useTheme } from '@/theme';
 
@@ -94,6 +103,12 @@ export default function RootLayout() {
   // bu yüzden kaydı kabuk okutuyor — `BildirimKart` ile aynı desen.
   useEffect(() => {
     void profilYukle();
+    // Cihaz türleri (aramalar, göstergeler, portföy…) açılışta BİR KEZ
+    // okunur; çağrılmazsa `useTurHazir` hep false kalır ve kartlar
+    // "Reading…" yazısında takılır (integration testinde ölçüldü).
+    void depoBaslat();
+    // Tur bayrağı ayrı okunur: depoBaslat'ın listesinde değil.
+    void turGorulduDepo.oku();
   }, []);
 
   // Bildirime dokunuş → o hisseyi aç. Abonelik bir kez kurulup
@@ -120,6 +135,10 @@ export default function RootLayout() {
   // Kayıt okunmadan karar yok: anket de uygulama da basılmıyor.
   const anketGerekli = profilHazir && !profilKararVerildiMi(profil);
   const uygulamaAcik = profilHazir && profilKararVerildiMi(profil);
+  // Tur anketten SONRA, yalnız bir kez (Profil > App tour yeniden açar).
+  const turGoruldu = useTur(turGorulduDepo);
+  const turHazir = useTurHazir(turGorulduDepo);
+  const turGerekli = uygulamaAcik && turHazir && !turGoruldu;
 
   // Bildirim kaydı ANKETTEN SONRA: izin penceresi anketin üstüne
   // açılmasın. Tercih/liste değişince otomatik yeniden eşitler.
@@ -130,6 +149,8 @@ export default function RootLayout() {
       <StatusBar style={name === 'light' ? 'dark' : 'light'} />
       {anketGerekli ? (
         <AnketEkrani key={anketAnahtar} onKapandi={() => setAnketAnahtar((n) => n + 1)} />
+      ) : turGerekli ? (
+        <UygulamaTuru />
       ) : (
         <Slot />
       )}

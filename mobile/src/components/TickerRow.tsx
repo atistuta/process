@@ -22,7 +22,8 @@
 // =====================================================================
 
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { EMPTY, formatPercent, formatPrice } from '@/lib/format';
 import {
@@ -100,7 +101,7 @@ export function TickerRow({
               style={[type.smallBold, styles.num, { color: measured ? fg : colors.textFaint }]}
               numberOfLines={1}
               accessibilityLabel={
-                measured ? `${formatPercent(changePct)} ${sig.a11yLabel}` : 'değişim ölçülemedi'
+                measured ? `${formatPercent(changePct)} ${sig.a11yLabel}` : 'change unavailable'
               }>
               {measured ? formatPercent(changePct) : EMPTY}
             </Text>

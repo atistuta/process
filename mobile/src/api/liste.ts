@@ -64,13 +64,27 @@ import { AZAMI_SEMBOL } from "./types";
  * "ölçülemedi" durumu ya hiç görünmez ya her satırda görünürdü — ikisi
  * de yanıltıcı.
  */
-export const BASLANGIC_LISTE: readonly string[] = [
+export const BASLANGIC_LISTE: readonly string[] = [];
+
+/**
+ * 2026-12-13: Yeni kurulum BOŞ listeyle açılır (kullanıcı takip etmediği
+ * hisseleri görmesin). Eski sürümlerin yazdığı dokunulmamış tohum bu
+ * diziyle BİREBİR aynıysa açılışta bir kez temizlenir.
+ */
+export const ESKI_TOHUM: readonly string[] = [
   "AAPL",
   "MSFT",
   "NVDA",
   "AMZN",
   "GOOGL",
 ];
+
+function eskiTohumMu(semboller: readonly string[]): boolean {
+  return (
+    semboller.length === ESKI_TOHUM.length &&
+    semboller.every((s, i) => s === ESKI_TOHUM[i])
+  );
+}
 
 /**
  * ABD PİVOTU (2026-12-02): iki pazarlı eski açılış listesi SİLİNMEDİ,
@@ -127,7 +141,10 @@ function kaydet() {
  */
 const hazirlandi: Promise<void> = (async () => {
   const sonuc = await listeOku();
-  if (sonuc.semboller) {
+  if (sonuc.semboller && eskiTohumMu(sonuc.semboller)) {
+    liste = [];
+    void listeYaz(liste);
+  } else if (sonuc.semboller) {
     liste = sonuc.semboller;
   } else {
     void listeYaz(liste);

@@ -87,7 +87,7 @@
 <div class="ozet">
   <strong>Summary</strong>
   <ul>
-    <li>You do <strong>not</strong> need an account; we do <strong>not</strong> ask for your name, email, phone number or any ID.</li>
+    <li>An account is <strong>optional</strong>. If you sign in, we store only your <strong>email address</strong> (or the private relay address Apple gives us) to identify you; you can delete the account in the app at any time.</li>
     <li>The app contains <strong>no ad networks, no analytics tools and no third-party tracking code</strong>.</li>
     <li>We do <strong>not sell, rent or share your data for advertising</strong>.</li>
     <li>Your lists and settings are stored <strong>on your own device</strong>.</li>
@@ -123,6 +123,17 @@
       This feature is a convenience, not a security barrier.</li>
   <li>If you do not use the feature, no list is written to the server.</li>
 </ul>
+<h2>1a. Account (optional)</h2>
+<p>
+  You can use every feature without an account. If you choose to sign in
+  (with <em>Sign in with Apple</em> or a one-time code sent to your email),
+  our authentication provider <em>Supabase</em> stores your email address
+  (with Apple you may choose a private relay address), a user ID and sign-in
+  timestamps. Your lists still stay on your device. You can delete the account
+  at any time in <strong>Profile › Account › Delete account</strong>; this permanently
+  removes these records. You can also revoke Sign in with Apple in your Apple ID
+  settings.
+</p>
 <h2>2a. Notifications (optional, iOS app only)</h2>
 <p>
   Notifications work without any code or account. When you tap <em>Allow</em> on
@@ -209,7 +220,7 @@
 <p>
   Because the app is designed not to keep records that identify you, you can
   <strong>delete the data on your device yourself by uninstalling the app or
-  deleting your lists in the app</strong>. If you used a sync code, you can
+  deleting your lists in the app</strong>. If you signed in, use <em>Delete account</em> in Profile. If you used a sync code, you can
   send a deletion request that includes the code.
 </p>
 

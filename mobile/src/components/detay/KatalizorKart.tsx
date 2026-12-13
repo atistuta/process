@@ -125,7 +125,7 @@ export function KatalizorKart({ sembol, pazar }: KatalizorKartProps) {
     <Card
       title="📅 Catalysts / Risk"
       subtitle="Nearest upcoming dividend date measured and days remaining."
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}
     >
       <Durum
         durum={durum}
@@ -133,7 +133,7 @@ export function KatalizorKart({ sembol, pazar }: KatalizorKartProps) {
         yenile={yenile}
         iskelet={2}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 

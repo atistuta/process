@@ -40,7 +40,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { numeric, olcumDegerSutunu, space, type, useTheme } from '@/theme';
 

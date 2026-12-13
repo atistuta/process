@@ -15,11 +15,15 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
-import { Card, ScreenShell } from '@/components';
+import { turGorulduDepo } from '@/api/depo';
+import { useOturum } from '@/api/hesap';
+import { Card, Dugme, ScreenShell } from '@/components';
 import { ProfilKart } from '@/components/anket';
+import { HesapKart } from '@/components/hesap/HesapKart';
 import { BildirimKart } from '@/components/liste';
 import { hitSlopMin, radius, setTemaModu, space, temaModu, type, useTheme, type TemaModu } from '@/theme';
 
@@ -38,6 +42,15 @@ function kapat() {
 export default function ProfilEkrani() {
   const { colors } = useTheme();
   const [tema, setTema] = useState<TemaModu>(temaModu());
+  const oturum = useOturum();
+  const girisli = oturum.durum === 'giris';
+  const adSatiri = girisli ? (oturum.eposta ?? 'Apple ID') : 'Guest';
+  const harf = girisli ? adSatiri.charAt(0).toUpperCase() : 'G';
+  const altSatir = girisli
+    ? 'Signed in. Your lists stay on this device.'
+    : oturum.durum === 'kapali-yapilandirma'
+      ? 'Sign-in is coming soon. Your lists stay on this device.'
+      : 'Not signed in. Your lists stay on this device.';
 
   const bitti = (
     <Pressable
@@ -51,7 +64,7 @@ export default function ProfilEkrani() {
 
   return (
     <ScreenShell title="Profile" subtitle="Your account and preferences." sagUst={bitti}>
-      {/* Kimlik — oturum açma henüz yok; yer tutucu dürüst söylüyor. */}
+      {/* Kimlik — oturum varsa e-posta; yoksa Misafir. */}
       <View style={styles.kimlik}>
         {/* First light avatar: çivit→şafak altını degrade (dekoratif). */}
         <View style={styles.avatar} importantForAccessibility="no-hide-descendants">
@@ -64,15 +77,19 @@ export default function ProfilEkrani() {
             </Defs>
             <Circle cx={42} cy={42} r={42} fill="url(#pf-avatar)" />
           </Svg>
-          <Text style={styles.avatarHarf}>G</Text>
+          <Text style={styles.avatarHarf}>{harf}</Text>
         </View>
         <View style={styles.kimlikMetin}>
-          <Text style={[styles.ad, { color: colors.text }]}>Guest</Text>
+          <Text style={[styles.ad, { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {adSatiri}
+          </Text>
           <Text style={[type.small, { color: colors.textDim }]}>
-            Sign-in is coming soon. Your lists stay on this device.
+            {altSatir}
           </Text>
         </View>
       </View>
+
+      <HesapKart oturum={oturum} />
 
       <ProfilKart />
 
@@ -92,7 +109,9 @@ export default function ProfilEkrani() {
                 style={[styles.segmentOge, secili && { backgroundColor: colors.text }]}>
                 <Text
                   style={[type.smallBold, { color: secili ? colors.bg : colors.textDim }]}
-                  numberOfLines={1}>
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}>
                   {ad}
                 </Text>
               </Pressable>
@@ -111,8 +130,9 @@ export default function ProfilEkrani() {
 
       <Card title="Privacy">
         <Text style={[type.small, { color: colors.textDim }]}>
-          No account needed and no ad tracking. Watchlists and your investor profile are stored only on this
-          device.
+          An account is optional and no ad tracking is used. If you sign in, we store only your email (or Apple
+          ID) to identify you; you can delete the account here at any time. Watchlists and your investor profile
+          are stored only on this device.
         </Text>
       </Card>
 
@@ -121,6 +141,13 @@ export default function ProfilEkrani() {
         <Text style={[type.small, { color: colors.textDim }]}>
           A research tool, not an advisor. Scores describe data; they never tell you to buy or sell.
         </Text>
+        <Dugme
+          label="Replay app tour"
+          size="sm"
+          variant="outline"
+          tone="neutral"
+          onPress={() => void turGorulduDepo.yaz(false)}
+        />
       </Card>
     </ScreenShell>
   );
@@ -152,7 +179,7 @@ function Satir({
       <Text style={[type.body, styles.satirAd, { color: colors.text }]} numberOfLines={1}>
         {ad}
       </Text>
-      <Text style={[type.small, styles.satirDeger, { color: colors.textDim }]} numberOfLines={1}>
+      <Text style={[type.small, styles.satirDeger, { color: colors.textDim }]} numberOfLines={2}>
         {deger}
       </Text>
     </View>

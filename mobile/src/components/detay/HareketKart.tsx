@@ -157,7 +157,7 @@ function Govde({ g }: { g: NedenResponse }) {
           {NEDEN_UZLASMA_SOZLUK[g.uzlasmaKod]}
         </Text>
         <Pill
-          label={g.uzlasmaKod}
+          label={({ haber_uyumlu: "news agrees", celiski: "conflicts", haber_yok: "no news" } as Record<string, string>)[g.uzlasmaKod] ?? String(g.uzlasmaKod)}
           tone={uzlasmaTonu(g.uzlasmaKod)}
           glyph={null}
           size="sm"
@@ -177,7 +177,7 @@ function Govde({ g }: { g: NedenResponse }) {
       <View style={styles.rozetler}>
         <Pill label={g.hareketKod} tone="neutral" glyph={null} size="sm" />
         <Pill
-          label={g.yonKod}
+          label={({ yukselis: "rising", dusus: "falling", sakin: "calm", yatay: "flat" } as Record<string, string>)[g.yonKod] ?? String(g.yonKod)}
           tone={yonTonu(g.yonKod)}
           glyph={null}
           size="sm"

@@ -39,7 +39,8 @@
 // =====================================================================
 
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 
 import {
   katalizorSatirlari,
@@ -90,6 +91,9 @@ const KONVIKSIYON_SOZ: Record<Tez['conviction'], string> = {
   lo: 'Low',
 };
 
+/** ABD sembol biçimi: 1-5 harf, isteğe bağlı sınıf soneki (BRK.B). Yalnız biçim denetimi. */
+const SEMBOL_BICIM = /^[A-Z]{1,5}([.-][A-Z]{1,2})?$/;
+
 /** BIST sembolünün uçta göründüğü hâli (sonek silinmiş). */
 function ucSembolu(sembol: string): string {
   return sembol.endsWith('.IS') ? sembol.slice(0, -3) : sembol;
@@ -103,11 +107,11 @@ export function TezDefteriKart({ onerilenSembol }: TezDefteriKartProps) {
 
   return (
     <Card
-      title="📓 Tez defteri"
+      title="📓 Thesis notebook"
       subtitle="Your own notes — not a recommendation from the app. Stored on this device."
       right={
         <Dugme
-          label={formAcik ? 'Formu kapat' : '＋ Yeni tez'}
+          label={formAcik ? 'Close form' : '＋ New thesis'}
           size="sm"
           variant="outline"
           tone="info"
@@ -200,6 +204,10 @@ function TezForm({
   });
 
   const kaydet = () => {
+    if (!duzenlenen && !SEMBOL_BICIM.test(sembol.trim())) {
+      setBildirim('Enter a valid US ticker (1-5 letters, e.g. AAPL or BRK.B).');
+      return;
+    }
     const sozu = duzenlenen ? tezGuncelle(duzenlenen.id, girdi()) : tezEkle(girdi());
     void sozu.then((s) => {
       if (s.ok) {
@@ -226,14 +234,14 @@ function TezForm({
           <TextInput
             value={sembol}
             onChangeText={(t) => {
-              setSembol(t.toUpperCase());
+              setSembol(t.toUpperCase().replace(/[^A-Z.\-]/g, ''));
               setBildirim(null);
             }}
             placeholder="Ticker (e.g. AAPL)"
             placeholderTextColor={colors.textFaint}
             autoCorrect={false}
             autoCapitalize="characters"
-            maxLength={12}
+            maxLength={8}
             accessibilityLabel="Ticker for the new thesis"
             style={[
               styles.alan,
@@ -413,7 +421,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
             size="sm"
           />
           <Pill
-            label={'Konviksiyon: ' + KONVIKSIYON_SOZ[tez.conviction]}
+            label={'Conviction: ' + KONVIKSIYON_SOZ[tez.conviction]}
             tone="neutral"
             glyph={null}
             size="sm"
@@ -437,7 +445,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
         <>
           {/* DAYANAKLAR — dokununca durum döngüsü (web ile AYNI sıra:
               sağlam ▸ izlemede ▸ bozuldu). Durum METİNLE de yazılı. */}
-          <Text style={[type.smallBold, { color: colors.text }]}>Dayanaklar</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Pillars</Text>
           {tez.pillars.length === 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>
               No pillars yet — edit to add some.
@@ -461,7 +469,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
             ))
           )}
 
-          <Text style={[type.smallBold, { color: colors.text }]}>Tezi bozacak riskler</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Risks that would break the thesis</Text>
           {tez.risks.length === 0 ? (
             <Text style={[type.micro, { color: colors.textDim }]}>No risks written.</Text>
           ) : (
@@ -475,7 +483,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
           {/* KULLANICININ KENDİ SEVİYELERİ — HAM fiyat. Yüzde uzaklık
               YOK (dosya başlığındaki gerekçe). */}
           <View style={styles.satir}>
-            <Text style={[type.small, { color: colors.textDim }]}>🎯 Kendi hedefin</Text>
+            <Text style={[type.small, { color: colors.textDim }]}>🎯 Your own target</Text>
             <Text style={[type.small, { color: colors.text }]}>
               {tez.target == null ? 'not set' : formatPrice(tez.target, kur)}
             </Text>
@@ -504,7 +512,7 @@ function TezBlogu({ tez, onDuzenle }: { tez: Tez; onDuzenle: () => void }) {
               {'Journal (' + tez.log.length + ')'}
             </Text>
             <Dugme
-              label={notAcik ? 'Not formunu kapat' : '✎ Not ekle'}
+              label={notAcik ? 'Close note' : '✎ Add note'}
               size="sm"
               variant="outline"
               tone="info"

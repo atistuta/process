@@ -72,7 +72,8 @@
 // =====================================================================
 
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchTakvim,
@@ -88,7 +89,6 @@ import {
 } from '@/api';
 import {
   Card,
-  DISCLAIMER_TEXT,
   Durum,
   Katlanir,
   OlcemedimKutu,
@@ -467,20 +467,7 @@ export function TakvimKart({ kapAdet, temettuAdet }: TakvimKartProps) {
         </View>
       ) : null}
 
-      {durum === 'veri' && veri ? (
-        <Text style={[type.micro, styles.num, { color: colors.textFaint, marginTop: space.sm }]}>
-          {'Fetched in ' +
-            adetMetni(veri.ms) +
-            ' ms · ' +
-            adetMetni(veri.sayac?.bayt) +
-            ' bytes · ' +
-            (veri.tam ? 'complete' : 'incomplete')}
-        </Text>
-      ) : null}
-
-      <Text style={[type.micro, { color: colors.textFaint, marginTop: space.md }]}>
-        {DISCLAIMER_TEXT}
-      </Text>
+      {/* Yasal not ekranın altında (ScreenShell) zaten var — kartta ikinci kez basılmıyor. */}
     </Card>
   );
 }

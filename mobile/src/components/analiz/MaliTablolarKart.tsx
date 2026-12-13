@@ -42,7 +42,8 @@
 // =====================================================================
 
 import { useCallback, useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { fetchMali, useIstek, type MaliKalem, type MaliPazar, type MaliResponse } from '@/api';
 import { Card, Durum, Katlanir, OlcumBaslik, OlcumSatiri, Pill, VeriYok } from '@/components';
@@ -206,7 +207,7 @@ function KalemSatiri({ k }: { k: MaliKalem }) {
     <OlcumSatiri
       etiket={MALI_KALEM_SOZLUK[k.kod]}
       deger={typeof ilk === 'number' ? formatCompact(ilk) : EMPTY}
-      not={k.kaynakEtiket ? 'source field: ' + k.kaynakEtiket : 'source field unavailable'}
+      not={undefined}
     />
   );
 }

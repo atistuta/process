@@ -109,13 +109,13 @@ const FA_ETIKET: Record<string, string> = {
   cashLt: "Cash / long-term debt",
   ndEbitda: "Net debt / EBITDA",
   d2e: "Debt / equity",
-  curRatio: "Cari oran",
+  curRatio: "Current ratio",
   quickRatio: "Quick ratio",
   fcfPos: "Free cash flow",
-  accruals: "Nakit kalitesi (OCF > net kâr)",
+  accruals: "Cash quality (OCF > net income)",
   roaUp: "ROA trend",
   gmUp: "Gross margin trend",
-  crUp: "Cari oran trendi",
+  crUp: "Current ratio trend",
 };
 
 /**
@@ -138,14 +138,14 @@ const FA_SAYI_ALANI: Record<
   { ad: string; bicim: "yuzde" | "oran" | "kat" | "tutar" }
 > = {
   pct: { ad: "reading", bicim: "yuzde" },
-  kat: { ad: "kat", bicim: "kat" },
-  oran: { ad: "oran", bicim: "oran" },
-  tutar: { ad: "tutar", bicim: "tutar" },
-  nakit: { ad: "nakit", bicim: "tutar" },
+  kat: { ad: "multiple", bicim: "kat" },
+  oran: { ad: "ratio", bicim: "oran" },
+  tutar: { ad: "amount", bicim: "tutar" },
+  nakit: { ad: "cash", bicim: "tutar" },
   borc: { ad: "long-term debt", bicim: "tutar" },
-  stok: { ad: "stok", bicim: "tutar" },
+  stok: { ad: "inventory", bicim: "tutar" },
   ocf: { ad: "operating cash flow", bicim: "tutar" },
-  netKar: { ad: "net kâr", bicim: "tutar" },
+  netKar: { ad: "net income", bicim: "tutar" },
   onceki: { ad: "prior period", bicim: "oran" },
   simdi: { ad: "this period", bicim: "oran" },
 };
@@ -334,7 +334,7 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
           türetilmiyor. */}
       <View style={styles.kiremitler}>
         <Kiremit
-          etiket="Son Fiyat"
+          etiket="Last price"
           deger={formatPrice(fa.price, piyasaKur)}
           not={fa.price === null ? "unavailable" : null}
         />
@@ -350,12 +350,12 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
           }
         />
         <Kiremit
-          etiket="F/K (TTM)"
+          etiket="P/E (TTM)"
           deger={typeof fa.pe === "number" ? formatOran(fa.pe) : EMPTY}
           not={typeof fa.pe === "number" ? null : "unavailable"}
         />
         <Kiremit
-          etiket="HBK (TTM)"
+          etiket="EPS (TTM)"
           deger={typeof fa.eps === "number" ? formatOran(fa.eps) : EMPTY}
           not={typeof fa.eps === "number" ? null : "unavailable"}
         />
@@ -370,14 +370,14 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
         <OlcumBaslik baslik="52-week range" birim="PRICE" not="from profile" />
         <View style={styles.kiremitler}>
           <Kiremit
-            etiket="52 Hafta Tepe"
+            etiket="52-week high"
             deger={
               haftaTepe === null ? EMPTY : formatPrice(haftaTepe, piyasaKur)
             }
             not={haftaNot(haftaTepe, "fiftyTwoWeekHigh")}
           />
           <Kiremit
-            etiket="52 Hafta Dip"
+            etiket="52-week low"
             deger={haftaDip === null ? EMPTY : formatPrice(haftaDip, piyasaKur)}
             not={haftaNot(haftaDip, "fiftyTwoWeekLow")}
           />
@@ -399,26 +399,26 @@ export function TemelKart({ satir, sembol }: TemelKartProps) {
       <View style={styles.hafta}>
         <OlcumBaslik
           baslik="Analyst price target (12 mo)"
-          birim="PARA"
+          birim="PRICE"
           not="from profile — an expectation, not a measurement"
         />
         <View style={styles.kiremitler}>
           <Kiremit
-            etiket="Hedef Ortalama"
+            etiket="Target mean"
             deger={
               hedefOrta === null ? EMPTY : formatPrice(hedefOrta, piyasaKur)
             }
             not={hedefNot(hedefOrta, "targetMeanPrice")}
           />
           <Kiremit
-            etiket="Hedef Tepe"
+            etiket="Target high"
             deger={
               hedefTepe === null ? EMPTY : formatPrice(hedefTepe, piyasaKur)
             }
             not={hedefNot(hedefTepe, "targetHighPrice")}
           />
           <Kiremit
-            etiket="Hedef Dip"
+            etiket="Target low"
             deger={hedefDip === null ? EMPTY : formatPrice(hedefDip, piyasaKur)}
             not={hedefNot(hedefDip, "targetLowPrice")}
           />

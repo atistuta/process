@@ -63,18 +63,18 @@ import { space, type, useTheme } from "@/theme";
  * Gösterge anahtarı → Türkçe ad. Motordaki `TA_KEY_LABEL` aynası;
  * YALNIZ ad çevirisi (bkz. başlıktaki gerekçe).
  */
-const TA_ETIKET: Record<string, string> = {
+export const TA_ETIKET: Record<string, string> = {
   trend: "Trend (MA)",
   ichimoku: "Ichimoku",
   macd: "MACD",
   rsi: "RSI",
-  stoch: "Stokastik",
+  stoch: "Stochastic",
   boll: "Bollinger",
-  obv: "OBV · Hacim",
-  vp: "Hacim profili",
+  obv: "OBV · Volume",
+  vp: "Volume profile",
   oflow: "Order flow (estimated)",
   rs: "Relative strength (RS)",
-  volconf: "Hacim teyidi",
+  volconf: "Volume confirmation",
   ttmpl: "Trend template",
 };
 
@@ -122,10 +122,10 @@ type HamBirim = "para" | "puan" | "fark" | "hacim" | "kat" | "bar";
 
 const BIRIM_NOTU: Record<HamBirim, string> = {
   para: "PRICE (instrument currency — endpoint sends no unit code)",
-  puan: "0-100 puan",
-  fark: "fiyat birimi fark",
+  puan: "0-100 points",
+  fark: "price-unit difference",
   hacim: "VOLUME (shares)",
-  kat: "birimsiz kat",
+  kat: "unitless multiple",
   bar: "bar count",
 };
 
@@ -155,7 +155,7 @@ const HAM_BOLUMLER: {
   alanlar: [keyof TaHam, string][];
 }[] = [
   {
-    baslik: "Fiyat ve ortalamalar",
+    baslik: "Price and averages",
     birim: "para",
     alanlar: [
       ["fiyat", "Last close"],
@@ -178,8 +178,8 @@ const HAM_BOLUMLER: {
     alanlar: [
       ["rsi", "RSI"],
       ["rsi3Once", "RSI (3 bars ago)"],
-      ["stochK", "Stokastik %K"],
-      ["stochD", "Stokastik %D"],
+      ["stochK", "Stochastic %K"],
+      ["stochD", "Stochastic %D"],
       ["adx", "ADX"],
       ["plusDI", "+DI"],
       ["minusDI", "−DI"],
@@ -214,7 +214,7 @@ const HAM_BOLUMLER: {
     ],
   },
   {
-    baslik: "Hacim profili",
+    baslik: "Volume profile",
     birim: "para",
     pencereye_bagli: true,
     alanlar: [
@@ -330,9 +330,9 @@ export function TeknikKart({ satir }: TeknikKartProps) {
           (typeof ta.adx === "number" ? formatOran(ta.adx) : EMPTY) +
           " · " +
           (typeof ta.bars === "number" ? ta.bars : EMPTY) +
-          " mum" +
+          " bars" +
           (typeof ta.benchBars === "number"
-            ? " · endeks " + ta.benchBars + " mum"
+            ? " · benchmark " + ta.benchBars + " bars"
             : "")}
       </Text>
 
@@ -400,7 +400,7 @@ export function TeknikKart({ satir }: TeknikKartProps) {
             <View style={styles.hamIc}>
               {/* PENCERE AYRIMI ETIKETTE: uç bu sözlüğü 5y/1d penceresinde
                   ölçüyor, web kartı ise görünen periyodu kullanıyor.
-                  "Pencereye bağlı" işaretli bölümler BU YÜZDEN web kartıyla
+                  "Window-dependent" işaretli bölümler BU YÜZDEN web kartıyla
                   AYNI SAYIYI VERMEZ — karşılaştırmadan önce okunan mum
                   sayısına bak. */}
               <Text style={[type.micro, { color: colors.textFaint }]}>

@@ -16,7 +16,8 @@
 //  yarım kalmasına yol açar. `Badge` bilinçli bir takma ad.
 // =====================================================================
 
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { radius, space, toneColors, type, type Tone, useTheme } from '@/theme';
 

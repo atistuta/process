@@ -49,7 +49,8 @@
 // =====================================================================
 
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   HABER_TURLERI,
@@ -76,6 +77,8 @@ import {
   TemaKart,
   TemaVitrini,
 } from '@/components/kesfet';
+import { profilOzeti } from '@/lib/anket';
+import { useProfil } from '@/api/depo';
 import { altSayfa, metin, useDil } from '@/lib/dil';
 import { hisseAc } from '@/lib/gezinme';
 import { radius, space, type, useTheme } from '@/theme';
@@ -88,6 +91,8 @@ export default function KesfetScreen() {
   const hazir = useHazir();
   const dil = useDil();
   const [alt, setAlt] = useState<Alt>('radar');
+  const profil = useProfil();
+  const ozet = profilOzeti(profil);
   const { ad, acik } = altSayfa(dil, alt);
 
   // Recommend turunu yalnız onu okuyan iki alt sayfa (Fırsatlar,
@@ -171,14 +176,56 @@ export default function KesfetScreen() {
           maden haberi kartları ABD pivotu gereği GİZLİ (dosyaları duruyor). */}
       {alt === 'radar' ? (
         <>
+          {ozet ? <MercekKart ozet={ozet} onSembol={sembolAc} /> : null}
           <TemaVitrini />
           <RadarKart onSembol={sembolAc} />
-          <TemaKart onSembol={sembolAc} />
+          <TemaKart
+            onSembol={sembolAc}
+            cipler={[...new Set([...(ozet ? ozet.mercek.temalar : []), ...profil.temalar])]}
+          />
           <NedenBesleyici />
           <GundemKarti />
         </>
       ) : null}
     </ScreenShell>
+  );
+}
+
+/**
+ * Profil merceği: anketten çıkan tarza sık eşlenen örnek semboller.
+ * Skor DEĞİL, sıralama DEĞİL — yalnız keşfe başlangıç kısayolu.
+ */
+function MercekKart({
+  ozet,
+  onSembol,
+}: {
+  ozet: NonNullable<ReturnType<typeof profilOzeti>>;
+  onSembol: (sym: string) => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Card
+      title={'For your profile: ' + ozet.mercek.baslik}
+      subtitle={ozet.riskEtiket + ' · ' + ozet.stilEtiket + ' · ' + ozet.vadeEtiket}>
+      <Text style={[type.small, { color: colors.textDim }]}>{ozet.mercek.aciklama}</Text>
+      <View style={styles.cipler}>
+        {ozet.mercek.ornekler.map((sym) => (
+          <Pressable
+            key={sym}
+            onPress={() => onSembol(sym)}
+            accessibilityRole="button"
+            accessibilityLabel={'Open ' + sym}
+            style={[styles.cip, { borderColor: colors.border, backgroundColor: colors.bgCard }]}>
+            <Text style={[type.small, { color: colors.text }]}>{sym}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={[type.micro, { color: colors.textFaint }]}>
+        Examples often linked to this style, picked from your survey answers. An information
+        filter to start exploring — not a recommendation. Check each stock's scores before
+        deciding anything.
+      </Text>
+    </Card>
   );
 }
 
@@ -280,8 +327,8 @@ function GundemKarti() {
       {turBildirildi ? (
         <View style={styles.cipler}>
           <Cip etiket="All" aktif={tur === TUR_HEPSI} onSec={() => setTur(TUR_HEPSI)} />
-          {HABER_TURLERI.map((t) => (
-            <Cip key={t} etiket={t} aktif={tur === t} onSec={() => setTur(t)} />
+          {HABER_TURLERI.filter((t) => t !== 'KAP').map((t) => (
+            <Cip key={t} etiket={t === 'NEWS' ? 'News' : t} aktif={tur === t} onSec={() => setTur(t)} />
           ))}
         </View>
       ) : null}

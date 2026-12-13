@@ -21,7 +21,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import type { ApiError, IstekDurum, VixBolge, VixOkuma } from '@/api';
@@ -128,7 +129,7 @@ function Govde({ vix }: { vix: VixOkuma }) {
         style={styles.kadran}
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`VIX ${sayi(vix.son, 2)}, ${BOLGE_AD[vix.bolge]}. Contrarian buy signal ${sinyal.ad}.`}>
+        accessibilityLabel={`VIX ${sayi(vix.son, 2)}, ${BOLGE_AD[vix.bolge]}. Historical fear gauge ${sinyal.ad}.`}>
         <Svg width="100%" height="100%" viewBox={`0 0 ${G} ${CY + 14}`}>
           <Defs>
             {/* Yatay gradyan: x-oranı = (1 − cos πt)/2 → eşikler 15/20/30
@@ -183,7 +184,7 @@ function Govde({ vix }: { vix: VixOkuma }) {
       {/* Karşıt alım sinyali */}
       <View style={[styles.sinyal, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
         <View style={styles.sinyalUst}>
-          <Text style={[type.smallBold, { color: colors.text }]}>Contrarian buy signal</Text>
+          <Text style={[type.smallBold, { color: colors.text }]}>Historical fear gauge</Text>
           <Text style={[type.smallBold, { color: renk }]}>{sinyal.ad}</Text>
         </View>
         <View style={styles.kademeler}>

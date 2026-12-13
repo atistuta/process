@@ -91,7 +91,7 @@ export function Skeleton({ width = '100%', height = 14, rounded = 'sm', style }:
   return (
     <Animated.View
       accessible
-      accessibilityLabel="yükleniyor"
+      accessibilityLabel="loading"
       style={[
         styles.block,
         { height, borderRadius: radius[rounded], backgroundColor: colors.skeleton, opacity },

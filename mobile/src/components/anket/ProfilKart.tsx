@@ -8,8 +8,8 @@
 //  ayarın nereden geldiğini görmeli, yoksa "uygulama benim adıma karar
 //  verdi" hissi doğar. Kart aynı zamanda tek geri alma yolu.
 //
-//  BURADA HESAP YOK: yanıtlar olduğu gibi yazılıyor; puan, risk sınıfı
-//  ya da "sana uygun" cümlesi ÜRETİLMİYOR (api/depo.ts §11).
+//  v2: üstte `profilOzeti` (risk/tarz/vade + keşif merceği) — hisse
+//  skoruna girmez. Satırlarda kod değil ETİKET (`anketEtiket`).
 //
 //  ÜÇ DAL (ÖLÇÜLMEYEN SAYI BASILMAZ):
 //    • depo okunmadı → "okunuyor"
@@ -19,11 +19,12 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { profilSifirla, useProfil, useProfilHazir } from '@/api/depo';
 import { Card, Dugme } from '@/components';
-import { ANKET_SORULAR, anketYanit } from '@/lib/anket';
+import { ANKET_SORULAR, anketEtiket, anketYanit, profilOzeti } from '@/lib/anket';
 import { space, type, useTheme } from '@/theme';
 
 export type ProfilKartProps = Record<string, never>;
@@ -45,12 +46,19 @@ export function ProfilKart() {
     <Card
       title="Investor profile"
       subtitle="Your answers only tune the screens. They never change scores.">
+      {profil.tamamlandi ? <OzetBlok /> : null}
       {profil.tamamlandi ? (
         <View style={styles.satirlar}>
           {ANKET_SORULAR.map((soru) => {
             const y = anketYanit(profil, soru);
             const metin =
-              y == null ? null : Array.isArray(y) ? (y.length ? y.join(', ') : null) : y;
+              y == null
+                ? null
+                : typeof y !== 'string'
+                  ? y.length
+                    ? y.map((d) => anketEtiket(soru, d)).join(', ')
+                    : null
+                  : anketEtiket(soru, y);
             return (
               <View key={soru.alan} style={styles.satir}>
                 <Text style={[type.micro, { color: colors.textFaint }]}>{soru.baslik}</Text>
@@ -80,7 +88,33 @@ export function ProfilKart() {
   );
 }
 
+/** Profil özeti: risk · tarz · vade + keşif merceği. Eski kayıtta yenile çağrısı. */
+function OzetBlok() {
+  const { colors } = useTheme();
+  const oz = profilOzeti(useProfil());
+  if (!oz) {
+    return (
+      <Text style={[type.small, { color: colors.textDim }]}>
+        Retake the survey to get your profile summary and horizon.
+      </Text>
+    );
+  }
+  return (
+    <View style={[styles.ozet, { backgroundColor: colors.vurguSoft, borderColor: colors.vurgu }]}>
+      <Text style={[type.micro, { color: colors.vurgu }]}>SUMMARY</Text>
+      <Text style={[type.body, { color: colors.text }]}>{oz.riskEtiket + ' · ' + oz.stilEtiket}</Text>
+      <Text style={[type.small, { color: colors.text }]}>
+        {'Horizon: ' + oz.vadeEtiket + ' — ' + oz.vadeAciklama}
+      </Text>
+      <Text style={[type.small, { color: colors.textDim }]}>
+        {'Discovery lens: ' + oz.mercek.baslik}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  ozet: { borderWidth: 1, borderRadius: 12, padding: space.md, gap: 2 },
   satirlar: { gap: space.sm },
   satir: { gap: 2 },
 });

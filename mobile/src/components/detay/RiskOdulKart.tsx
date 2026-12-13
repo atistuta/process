@@ -105,12 +105,15 @@ const YAKINLIK_METIN: Record<string, string> = {
 /** Kâr-al / kırılım kaynağı (sabit küme) → okunur ek. */
 const KAYNAK_ETIKET: Record<string, string> = {
   target: "target",
-  sellZone: "sell zone",
+  sellZone: "upper band",
   atr: "ATR",
   poc: "volume POC",
   sma50: "SMA50",
   sma200: "SMA200",
   high: "high",
+  sell: "upper band",
+  swingLow: "swing low",
+  atrStop: "ATR stop",
 };
 
 /**
@@ -264,7 +267,7 @@ export function RiskOdulKart({ satir }: RiskOdulKartProps) {
       {/* Çıpanın kaygan mı sabit mi olduğu motordan geliyor; yorum yok. */}
       {s?.anchorKind ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
-          {"Anchor: " + s.anchorKind}
+          {"Anchor: " + (s.anchorKind === "sabit" ? "fixed" : s.anchorKind === "kaygan" ? "trailing" : s.anchorKind === "projeksiyon" ? "ATR projection" : s.anchorKind)}
         </Text>
       ) : null}
 

@@ -174,7 +174,7 @@ function SonucGovde({ sonuc, adet }: { sonuc: BacktestSonuc; adet: number }) {
     <View style={styles.govde}>
       {/* Künye — çıplak sayılar, yorum yok. */}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        {"Ufuk " +
+        {"Horizon " +
           sonuc.H +
           " bars · step " +
           sonuc.stride +

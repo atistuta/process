@@ -81,7 +81,7 @@ export function SirketKart({ sembol }: SirketKartProps) {
       subtitle="Yahoo company profile — the business in its own words."
       right={
         durum === "veri" && kunye?.ok ? (
-          <Pill label="skora girmez" tone="info" glyph={null} size="sm" />
+          <Pill label="not scored" tone="info" glyph={null} size="sm" />
         ) : null
       }
     >
@@ -92,7 +92,7 @@ export function SirketKart({ sembol }: SirketKartProps) {
         yenile={yenile}
         iskelet={3}
         sekil="satir"
-        bosMetin="Sembol bekleniyor."
+        bosMetin="Waiting for a ticker."
         kartsiz
       />
 

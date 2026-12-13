@@ -59,7 +59,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchHareket,
@@ -394,7 +395,7 @@ function OranCipi({ satir }: { satir: HareketSatir }) {
 
   return (
     <View style={styles.olcum}>
-      <Text style={[type.micro, { color: colors.textDim }]}>hacim oranı</Text>
+      <Text style={[type.micro, { color: colors.textDim }]}>volume ratio</Text>
       <Text style={[type.smallBold, styles.num, { color: colors.text }]}>
         {formatOran(r) + '×'}
       </Text>

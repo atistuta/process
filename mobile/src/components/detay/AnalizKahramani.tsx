@@ -15,7 +15,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { AnalyzeRow, Aralik, ChartResponse } from '@/api';

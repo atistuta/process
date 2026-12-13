@@ -22,7 +22,8 @@
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   BILDIRIM_KONULAR,
@@ -42,7 +43,7 @@ import {
 } from '@/api';
 import { listeBildirimAyarla, useListeler } from '@/api/liste';
 import { Card, DISCLAIMER_TEXT, Dugme, Pill } from '@/components';
-import { formatGunAySaat } from '@/lib/format';
+import { formatGunAySaat, listeAdiGoster } from '@/lib/format';
 import {
   BILDIRIM_ARIZA_SOZLUK,
   PUSH_IZIN_ROZET,
@@ -217,12 +218,12 @@ export function BildirimKart() {
               return (
                 <View key={l.id} style={styles.satir}>
                   <Text style={[type.body, styles.metin, { color: colors.text }]} numberOfLines={1}>
-                    {l.name}
+                    {listeAdiGoster(l.name)}
                   </Text>
                   <Switch
                     value={acik}
                     onValueChange={(v) => void listeBildirimAyarla(l.id, v)}
-                    accessibilityLabel={l.name + ' alerts: ' + (acik ? 'on' : 'off')}
+                    accessibilityLabel={listeAdiGoster(l.name) + ' alerts: ' + (acik ? 'on' : 'off')}
                     {...anahtarRenk(acik)}
                   />
                 </View>

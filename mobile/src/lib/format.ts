@@ -301,3 +301,8 @@ export function formatHaberTarih(ham: string | null | undefined): string {
     return metin;
   }
 }
+
+/** Kayıtlı liste adının GÖRÜNEN hâli — iç ad "Takip" (göç uyumu için) ekranda "Watchlist". */
+export function listeAdiGoster(ad: string): string {
+  return ad === 'Takip' ? 'Watchlist' : ad;
+}

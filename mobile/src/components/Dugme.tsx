@@ -15,7 +15,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { hitSlopMin, radius, space, toneColors, type, useTheme, type Tone } from '@/theme';
 

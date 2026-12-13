@@ -19,7 +19,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Path } from 'react-native-svg';
 
 import { fetchChart, fetchDegisim, useIstek, type DegisimSatir } from '@/api';
@@ -74,7 +75,11 @@ export function EndeksKutulari() {
             <Text style={[styles.kutuAd, { color: colors.textDim }]} numberOfLines={1}>
               {e.ad}
             </Text>
-            <Text style={[styles.kutuDeger, { color: colors.text }]} numberOfLines={1}>
+            <Text
+              style={[styles.kutuDeger, { color: colors.text }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {formatPrice(ok ? s?.price : null)}
             </Text>
             <Text

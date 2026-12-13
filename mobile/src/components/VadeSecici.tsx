@@ -33,7 +33,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import type { Vade } from '@/api';
 import { VADE_NOTU, VADE_SIRASI, VADE_SOZLUK } from '@/lib/sozluk';

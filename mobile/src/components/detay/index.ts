@@ -18,6 +18,7 @@
 // FIRST LIGHT (2026-12-06): Analysis ekranının fiyat + halka kahramanı.
 export { AnalizKahramani, aralikEtiket, type AnalizKahramaniProps } from './AnalizKahramani';
 export { BacktestKart, type BacktestKartProps } from './BacktestKart';
+export { Bolum, type BolumProps } from './Bolum';
 // DÖNEM DEĞİŞİMLERİ: `/api/degisim` ucunun SAYFADAKİ TEK sembol için
 // karşılığı. Webin hisse sayfasındaki değişim paneli (`app.js`
 // `fillSpChanges`); native detayda KARŞILIĞI YOKTU — şerit yalnız

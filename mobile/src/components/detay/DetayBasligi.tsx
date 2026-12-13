@@ -55,7 +55,7 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
   return (
     <Card
       title={satir.sym}
-      subtitle={satir.market === "BIST" ? "Borsa İstanbul" : "US market"}
+      subtitle={satir.market === "BIST" ? "Borsa Istanbul" : "US market"}
       right={
         <Pill
           label={formatPrice(fiyat, kur)}
@@ -76,7 +76,7 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
       />
 
       {/* Bileşke `null` olduğunda sebep uçtan geliyor (`composite.why`);
-          burada "veri gelmedi" diye GENEL bir cümle yazmak, motorun
+          burada "no data" diye GENEL bir cümle yazmak, motorun
           söylediği somut sebebi çöpe atmak olurdu. */}
       {satir.composite.band === null && satir.composite.why ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>
@@ -87,7 +87,7 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
       <View style={styles.bantlar}>
         {satir.composite.taBand ? (
           <Pill
-            label={"Technical: " + satir.composite.taBand}
+            label={"Technical: " + (({ hi: "high", mid: "mid", lo: "low" } as Record<string, string>)[satir.composite.taBand] ?? satir.composite.taBand)}
             tone="neutral"
             glyph={null}
             size="sm"
@@ -95,7 +95,7 @@ export function DetayBasligi({ satir }: DetayBasligiProps) {
         ) : null}
         {satir.composite.faBand ? (
           <Pill
-            label={"Fundamental: " + satir.composite.faBand}
+            label={"Fundamental: " + (({ hi: "high", mid: "mid", lo: "low" } as Record<string, string>)[satir.composite.faBand] ?? satir.composite.faBand)}
             tone="neutral"
             glyph={null}
             size="sm"

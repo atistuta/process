@@ -28,7 +28,8 @@
 //  ayırt edilmiyor. Dilim rengi ara-değer (renk karışımı) — skor DEĞİL.
 // =====================================================================
 
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { formatScore } from '@/lib/format';
 import { aile, numeric, space, toneColors, type, type Tone, useTheme } from '@/theme';

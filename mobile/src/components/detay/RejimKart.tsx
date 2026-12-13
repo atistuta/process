@@ -221,7 +221,7 @@ function RejimSatiri({
         size="sm"
       />
 
-      {/* Skor yoksa sebebi UÇTAN; genel bir "veri gelmedi" cümlesi
+      {/* Skor yoksa sebebi UÇTAN; genel bir "no data" cümlesi
           motorun söylediği somut sebebi çöpe atmak olurdu. */}
       {ta && ta.score == null && ta.why ? (
         <Text style={[type.micro, { color: colors.textFaint }]}>{ta.why}</Text>

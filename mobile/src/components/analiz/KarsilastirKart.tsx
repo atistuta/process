@@ -73,7 +73,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import type {
   AnalyzeRow,
@@ -144,12 +145,12 @@ type MetrikSatir = {
 const METRIKLER: readonly MetrikSatir[] = [
   { alan: 'sector', etiket: 'Sector', bicim: 'metin' },
   { alan: 'industry', etiket: 'Industry', bicim: 'metin', olcek: 'source classification' },
-  { alan: 'price', etiket: 'Fiyat', bicim: 'fiyat' },
+  { alan: 'price', etiket: 'Price', bicim: 'fiyat' },
   { alan: 'marketCap', etiket: 'Market Cap', bicim: 'buyuk' },
-  { alan: 'trailingPE', etiket: 'F/K', bicim: 'oran1' },
+  { alan: 'trailingPE', etiket: 'P/E', bicim: 'oran1' },
   { alan: 'forwardPE', etiket: 'Forward P/E', bicim: 'oran1' },
   { alan: 'peg', etiket: 'PEG', bicim: 'oran2' },
-  { alan: 'priceToBook', etiket: 'PD/DD', bicim: 'oran1' },
+  { alan: 'priceToBook', etiket: 'P/B', bicim: 'oran1' },
   { alan: 'priceToSales', etiket: 'P/S (Price/Sales)', bicim: 'oran1' },
   { alan: 'evEbitda', etiket: 'EV/EBITDA', bicim: 'oran1' },
   { alan: 'profitMargin', etiket: 'Net Profit Margin', bicim: 'oran4', olcek: 'ratio, 0-1' },
@@ -331,7 +332,7 @@ export function KarsilastirKart({
               <View style={styles.dipnot}>
                 <Pill label="not ranked" tone="neutral" glyph={null} size="sm" />
                 <Text style={[type.micro, { color: colors.textDim, flex: 1 }]}>
-                  {siralanamayan.join(', ') + ' — buy zone or price unavailable; not ranked.'}
+                  {siralanamayan.join(', ') + ' — entry band or price unavailable; not ranked.'}
                 </Text>
               </View>
             ) : null}
@@ -572,7 +573,7 @@ function Satir({ kayit, skor }: { kayit: SiraKayit; skor: AnalyzeRow | null }) {
         formatScore(bilesike) +
         ', technical ' +
         formatScore(taSkor) +
-        ', temel ' +
+        ', fundamental ' +
         formatScore(faSkor) +
         ', ' +
         durumMetni +
@@ -583,7 +584,7 @@ function Satir({ kayit, skor }: { kayit: SiraKayit; skor: AnalyzeRow | null }) {
         <Text style={[type.smallBold, { color: colors.text }]} numberOfLines={1}>
           {kayit.sym}
         </Text>
-        <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={1}>
+        <Text style={[type.micro, { color: colors.textFaint }]} numberOfLines={2}>
           {durumMetni}
         </Text>
       </View>
@@ -605,7 +606,7 @@ function Satir({ kayit, skor }: { kayit: SiraKayit; skor: AnalyzeRow | null }) {
           çünkü tablo sütunu olsalardı aynı ağırlıkta okunurlardı —
           `rrRatio` ise uç notunun açıkça "bilgi" dediği alan. */}
       <Text style={[type.micro, numeric, styles.kunye, { color: colors.textFaint }]}>
-        {'To buy zone: ' +
+        {'To entry band: ' +
           formatBandUzakligi(kayit.dAtr) +
           '  ·  holistic ' +
           formatOran(kayit.skor10, 1) +

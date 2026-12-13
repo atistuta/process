@@ -53,7 +53,7 @@
 //
 //  NEDEN `Durum` KOMPONENTİ (FAZ 3'te değişti): burada yerel bir
 //  `HataGovde` vardı ve hata türlerini `kind !== 'no-data'` diye İKİYE
-//  bölüyordu, yani `bad-request` (400 `bad_symbol`) "ölçemedim" kutusuna
+//  bölüyordu, yani `bad-request` (400 `bad_symbol`) "unavailable" kutusuna
 //  düşüp işe yaramayan bir "Yeniden dene" düğmesi alıyordu. `Durum`a
 //  `kartsiz` prop'u eklendi: kendi `Card`ını çizmiyor, bu kartın İÇİNDE
 //  basılıyor.
@@ -62,7 +62,7 @@
 //   ① yükleniyor            → grafik şeklinde iskelet
 //   ② hata                  → `Durum`: dört türün dördü ayrı kutu
 //   ③ 200 + `adet === 0`    → "bu aralıkta mum yok" — ARIZA DEĞİL,
-//      veri cevabı. Bunu "ölçemedim" diye göstermek YALAN olurdu
+//      veri cevabı. Bunu "unavailable" diye göstermek YALAN olurdu
 //      (yeni halka arz / kapalı pazar bunu normal olarak üretir).
 //   ④ `volume` gelmedi      → hacim şeridi HİÇ ÇİZİLMEZ ve "hacim
 //      gelmedi" denir. Sıfır yüksekliğinde sütun çizmek "hacim yoktu"
@@ -79,7 +79,8 @@
 // =====================================================================
 
 import { Fragment, useMemo, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { PanResponder, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Text } from '@/components/Metin';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Card } from './Card';
@@ -535,7 +536,7 @@ export function FiyatGrafigi({
   return (
     <Card
       title="Price chart"
-      subtitle={sembol + ' · ' + (cizim?.mumlar ? 'candles' : 'closes') + ' · /api/chart'}
+      subtitle={sembol + ' · ' + (cizim?.mumlar ? 'candles' : 'closing prices')}
       right={
         cizim ? (
           <Pill
@@ -560,7 +561,7 @@ export function FiyatGrafigi({
       {/* NEDEN HATA/BOŞ GÖVDESİ ARTIK `Durum`: burada eskiden yerel bir
           `HataGovde` vardı ve `kind !== 'no-data'` diye İKİYE bölüyordu.
           `/api/chart` 400 `bad_symbol` döndürebiliyor (ÖLÇÜLDÜ: ?symbol=
-          ^GSPC) ve o hâlde kullanıcı "ölçemedim" + işe yaramayan bir
+          ^GSPC) ve o hâlde kullanıcı "unavailable" + işe yaramayan bir
           "Yeniden dene" düğmesi görüyordu. Dört türün tek karar yeri
           `Durum`; ikinci bir kopya tutmak o kuralın yarısını kaçırmak
           demekti. `kartsiz`: bu gövde zaten bir `Card` içinde. */}
@@ -609,7 +610,7 @@ export function FiyatGrafigi({
             <>
               {/* Crosshair künyesi: dokunulan mumun tarihi + O-H-L-C.
                   Dokunulmadan önce ne yapılacağını söyleyen tek satır
-                  duruyor — boş alan "burada bir şey yok" diye okunur. */}
+                  duruyor — boş alan "nothing here" diye okunur. */}
               {izMum ? (
                 <View style={styles.kunye}>
                   <Text style={[type.micro, numeric, { color: colors.text }]}>

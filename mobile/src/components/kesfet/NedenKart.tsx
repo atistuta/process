@@ -66,7 +66,8 @@
 // =====================================================================
 
 import { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import {
   fetchCausal,
@@ -272,7 +273,7 @@ function LinkSatiri({ link }: { link: NedenBaglanti }) {
         </Text>
         <View style={styles.bosluk} />
         <Text style={[type.microBold, styles.num, { color: colors.textDim }]}>
-          {'hiza ' + formatOran(link.skor)}
+          {'alignment ' + formatOran(link.skor)}
         </Text>
       </View>
 

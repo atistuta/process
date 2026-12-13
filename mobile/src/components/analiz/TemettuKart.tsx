@@ -58,7 +58,8 @@
 // =====================================================================
 
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import type { ApiError, IstekDurum, YfinKunye, YfinResponse } from '@/api';
 import { YFIN_AZAMI_SEMBOL } from '@/api';

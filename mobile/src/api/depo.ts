@@ -125,6 +125,8 @@ export const ANAHTARLAR = {
    * motor bu kaydı görmez (ölçüldü: uca hiçbir profil alanı gitmiyor).
    */
   profil: "sb:profil",
+  /** NATIVE'E ÖZEL — ilk açılış uygulama turu görüldü mü (true/false). */
+  tur: "sb:tour:seen",
 } as const;
 
 /** Bu katmanın şema sürümü. Web'in kayıt ŞEKLİ değişmez (başlık notu). */
@@ -279,12 +281,26 @@ let surucuDenendi = false;
 export function depoSurucuAta(yeni: DepoSurucu | null): void {
   surucu = yeni;
   surucuDenendi = yeni != null;
+  surucuSozu = null;
 }
 
-async function surucuAl(): Promise<DepoSurucu | null> {
-  if (surucu) return surucu;
-  if (surucuDenendi) return null;
-  surucuDenendi = true;
+// NEDEN PAYLAŞILAN SÖZ: açılışta birden çok tür aynı anda okur. Eskiden
+// ilk çağrı import'u beklerken ikincisi `surucuDenendi` görüp `null`
+// dönüyordu → profil "kayıt yok" okunup anket her açılışta geri
+// geliyordu (integration testinde ölçüldü).
+let surucuSozu: Promise<DepoSurucu | null> | null = null;
+
+function surucuAl(): Promise<DepoSurucu | null> {
+  if (surucu) return Promise.resolve(surucu);
+  if (surucuDenendi && !surucuSozu) return Promise.resolve(null);
+  if (!surucuSozu) {
+    surucuDenendi = true;
+    surucuSozu = surucuYukle();
+  }
+  return surucuSozu;
+}
+
+async function surucuYukle(): Promise<DepoSurucu | null> {
   try {
     const mod = await import("@react-native-async-storage/async-storage");
     const as = (mod as { default?: unknown }).default as {
@@ -763,6 +779,16 @@ export const listelerDepo = turYap<ListeKaydi[]>(
   ANAHTARLAR.listeler,
   () => [],
   listelerSuz,
+);
+
+/**
+ * Uygulama turu bayrağı. Kayıt YOK = görülmedi (false). Profil > "App tour"
+ * bunu false yazarak turu yeniden açar; kök yerleşim kapıyı buna göre basar.
+ */
+export const turGorulduDepo = turYap<boolean>(
+  ANAHTARLAR.tur,
+  () => false,
+  (ham) => ({ deger: ham === true, budandi: typeof ham !== 'boolean' }),
 );
 
 export const portfoyDepo = turYap<PortfoyOge[]>(
@@ -2477,6 +2503,8 @@ export type ProfilDusus = "hepsi" | "birKismi" | "beklerim" | "eklerim";
 export type ProfilTakip = "gunluk" | "haftalik" | "aylik";
 export type ProfilPazar = "bist" | "abd" | "kripto" | "metal";
 export type ProfilBildirim = "liste" | "gundem";
+export type ProfilYas = "y18" | "y30" | "y45" | "y60";
+export type ProfilHedef = "koru" | "gelir" | "denge" | "buyume" | "agresif";
 
 export type Profil = {
   /** Kayıt şeması sürümü. Soru kümesi değişirse artar. */
@@ -2490,6 +2518,10 @@ export type Profil = {
   deneyim: ProfilDeneyim | null;
   vade: ProfilVade | null;
   dusus: ProfilDusus | null;
+  /** Yaş bandı — yalnız profil ÖZETİ için (anket v2). */
+  yas: ProfilYas | null;
+  /** Yatırım hedefi — tarz etiketi bundan çıkar (anket v2). */
+  hedef: ProfilHedef | null;
   takip: ProfilTakip | null;
   pazarlar: ProfilPazar[];
   /** Tema/sektör etiketleri — SÖZLÜK, eşik değil. */
@@ -2497,7 +2529,7 @@ export type Profil = {
   bildirimler: ProfilBildirim[];
 };
 
-export const PROFIL_SURUM = 1;
+export const PROFIL_SURUM = 2;
 
 const PROFIL_BOS: Profil = {
   surum: PROFIL_SURUM,
@@ -2507,6 +2539,8 @@ const PROFIL_BOS: Profil = {
   deneyim: null,
   vade: null,
   dusus: null,
+  yas: null,
+  hedef: null,
   takip: null,
   pazarlar: [],
   temalar: [],
@@ -2530,6 +2564,8 @@ const PROFIL_DUSUSLER: readonly ProfilDusus[] = [
   "beklerim",
   "eklerim",
 ];
+const PROFIL_YASLAR: readonly ProfilYas[] = ["y18", "y30", "y45", "y60"];
+const PROFIL_HEDEFLER: readonly ProfilHedef[] = ["koru", "gelir", "denge", "buyume", "agresif"];
 const PROFIL_TAKIPLER: readonly ProfilTakip[] = ["gunluk", "haftalik", "aylik"];
 const PROFIL_PAZARLAR: readonly ProfilPazar[] = [
   "bist",
@@ -2565,6 +2601,8 @@ function profilSuz(ham: unknown): { deger: Profil; budandi: boolean } {
   const vade = kumeden(o.vade, PROFIL_VADELER);
   const dusus = kumeden(o.dusus, PROFIL_DUSUSLER);
   const takip = kumeden(o.takip, PROFIL_TAKIPLER);
+  const yas = kumeden(o.yas, PROFIL_YASLAR);
+  const hedef = kumeden(o.hedef, PROFIL_HEDEFLER);
   const pazarlar = kumeDizi(o.pazarlar, PROFIL_PAZARLAR);
   const bildirimler = kumeDizi(o.bildirimler, PROFIL_BILDIRIMLER);
   const temalar = Array.isArray(o.temalar)
@@ -2579,6 +2617,8 @@ function profilSuz(ham: unknown): { deger: Profil; budandi: boolean } {
     (o.vade != null && vade == null) ||
     (o.dusus != null && dusus == null) ||
     (o.takip != null && takip == null) ||
+    (o.yas != null && yas == null) ||
+    (o.hedef != null && hedef == null) ||
     (Array.isArray(o.pazarlar) && o.pazarlar.length !== pazarlar.length) ||
     (Array.isArray(o.temalar) && o.temalar.length !== temalar.length) ||
     (Array.isArray(o.bildirimler) &&
@@ -2595,6 +2635,8 @@ function profilSuz(ham: unknown): { deger: Profil; budandi: boolean } {
       deneyim,
       vade,
       dusus,
+      yas,
+      hedef,
       takip,
       pazarlar,
       temalar,

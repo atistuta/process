@@ -1,5 +1,5 @@
 // =====================================================================
-//  ANKET EKRANI — ilk açılıştaki yedi soru            (PROcess / native)
+//  ANKET EKRANI — ilk açılıştaki sekiz soru            (PROcess / native)
 // ---------------------------------------------------------------------
 //  NE: `lib/anket.ts`teki soruları tek tek gösterir, yanıtları taslak
 //  durumda tutar, sonunda `profilYaz` ile CİHAZA yazar. "Atla" kaydı
@@ -14,9 +14,9 @@
 //  depo yazması demek, yarım bırakılan ankette yarım profil demekti.
 //  Kayıt TEK kez, sonda açılıyor; `tamamlandi` ancak o an `true`.
 //
-//  BURADA HESAP YOK: tek bir puan, eşik ya da risk sınıfı üretilmiyor.
-//  Yanıtlar yalnız ekran ayarı (api/depo.ts §11). Bu ekranda da,
-//  sonrasında da kullanıcıya "şu hisseyi al" denmiyor.
+//  SONUÇ EKRANI (v2): son sorudan sonra `profilOzeti` (lib/anket.ts)
+//  risk/tarz/vade özetini ve keşif merceğini gösterir. Bu bir hisse
+//  skoru değil, kullanıcının kendi tarifi; "şu hisseyi al" denmiyor.
 //
 //  ZAMAN ÇAĞIRANDAN: `ts` burada `new Date().toISOString()` ile
 //  üretiliyor (cihaz saati) ve depoya ÖYLE veriliyor — depo kendi saat
@@ -30,12 +30,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bildirimTercihYaz, profilAtla, profilYaz, type Profil } from '@/api/depo';
@@ -45,17 +44,22 @@ import {
   ANKET_SORU_SAYISI,
   anketYanit,
   anketYanitlandi,
+  profilOzeti,
   type AnketSoru,
 } from '@/lib/anket';
 import { gutter, hitSlopMin, radius, space, type, useTheme } from '@/theme';
 
 /** Taslak: kayıt şeklinin yanıt alanları. Depoya SONDA gidiyor. */
+type TekAlan = 'yas' | 'hedef' | 'deneyim' | 'vade' | 'dusus' | 'takip';
+
 type Taslak = Pick<
   Profil,
-  'deneyim' | 'vade' | 'dusus' | 'takip' | 'pazarlar' | 'temalar' | 'bildirimler'
+  'yas' | 'hedef' | 'deneyim' | 'vade' | 'dusus' | 'takip' | 'pazarlar' | 'temalar' | 'bildirimler'
 >;
 
 const TASLAK_BOS: Taslak = {
+  yas: null,
+  hedef: null,
   deneyim: null,
   vade: null,
   dusus: null,
@@ -78,6 +82,8 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
   const [serbest, setSerbest] = useState('');
   // Yazma SÜRÜYOR mu? İki kez dokunulursa iki kayıt yazılmasın.
   const [yaziliyor, setYaziliyor] = useState(false);
+  // Son sorudan sonra SONUÇ ekranı (kayıt bu ekrandaki "Start" ile).
+  const [sonuc, setSonuc] = useState(false);
 
   const soru = ANKET_SORULAR[adim];
   const sonAdim = adim === ANKET_SORU_SAYISI - 1;
@@ -86,7 +92,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
   const sahteProfil = { ...taslak } as Profil;
   const yanitlandi = anketYanitlandi(sahteProfil, soru);
 
-  function tekSec(alan: 'deneyim' | 'vade' | 'dusus' | 'takip', deger: string) {
+  function tekSec(alan: TekAlan, deger: string) {
     setTaslak((o) => ({ ...o, [alan]: deger }) as Taslak);
   }
 
@@ -131,6 +137,65 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
     setYaziliyor(true);
     await profilAtla(new Date().toISOString());
     onKapandi();
+  }
+
+  if (sonuc) {
+    const oz = profilOzeti(sahteProfil);
+    return (
+      <View style={[styles.kab, { backgroundColor: colors.bg, paddingTop: insets.top + space.lg }]}>
+        <ScrollView
+          style={styles.akis}
+          contentContainerStyle={[styles.akisIc, { paddingBottom: insets.bottom + space.xl }]}>
+          <Text style={[type.micro, { color: colors.textDim }]}>YOUR INVESTOR PROFILE</Text>
+          {oz ? (
+            <>
+              <Text style={[type.title, { color: colors.text }]}>{oz.riskEtiket + ' · ' + oz.stilEtiket}</Text>
+              <View style={[styles.vadeKutu, { backgroundColor: colors.vurguSoft, borderColor: colors.vurgu }]}>
+                <Text style={[type.micro, { color: colors.vurgu }]}>YOUR HORIZON</Text>
+                <Text style={[type.title, { color: colors.text }]}>{oz.vadeEtiket}</Text>
+                <Text style={[type.small, { color: colors.textDim }]}>{oz.vadeAciklama}</Text>
+              </View>
+              <Text style={[type.body, { color: colors.text }]}>{oz.cumle}</Text>
+              <View style={[styles.mercekKutu, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
+                <Text style={[type.micro, { color: colors.textDim }]}>DISCOVERY LENS</Text>
+                <Text style={[type.body, { color: colors.text }]}>{oz.mercek.baslik}</Text>
+                <Text style={[type.small, { color: colors.textDim }]}>{oz.mercek.aciklama}</Text>
+                <Text style={[type.small, { color: colors.textDim }]}>
+                  {'Examples often linked to this style: ' + oz.mercek.ornekler.join(', ')}
+                </Text>
+              </View>
+              <Text style={[type.micro, { color: colors.textFaint }]}>
+                This profile only changes which themes and examples Discover shows first. It does
+                not change any score and is not investment advice. You can retake the survey in
+                Profile.
+              </Text>
+            </>
+          ) : (
+            <Text style={[type.body, { color: colors.text }]}>
+              Answer the goal, horizon and drawdown questions to see your profile summary.
+            </Text>
+          )}
+        </ScrollView>
+        <View
+          style={[
+            styles.etek,
+            { borderTopColor: colors.border, paddingBottom: insets.bottom + space.md },
+          ]}>
+          <View style={styles.etekSatir}>
+            <Dugme
+              label="Back"
+              size="sm"
+              variant="outline"
+              tone="neutral"
+              onPress={() => setSonuc(false)}
+            />
+            <View style={styles.bosluk} />
+            <Dugme label="Start using PROcess" onPress={() => void bitir()} disabled={yaziliyor} />
+          </View>
+          <Disclaimer />
+        </View>
+      </View>
+    );
   }
 
   return (
@@ -204,7 +269,7 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
                 onPress={() =>
                   soru.cok
                     ? cokSec(soru.alan as 'pazarlar' | 'bildirimler', s.deger)
-                    : tekSec(soru.alan as 'deneyim' | 'vade' | 'dusus' | 'takip', s.deger)
+                    : tekSec(soru.alan as TekAlan, s.deger)
                 }
               />
             ))}
@@ -245,8 +310,8 @@ export function AnketEkrani({ onKapandi }: AnketEkraniProps) {
           </Pressable>
           <View style={styles.bosluk} />
           <Dugme
-            label={sonAdim ? 'Done' : 'Continue'}
-            onPress={() => (sonAdim ? void bitir() : setAdim((a) => a + 1))}
+            label={sonAdim ? 'See my profile' : 'Continue'}
+            onPress={() => (sonAdim ? setSonuc(true) : setAdim((a) => a + 1))}
             disabled={!yanitlandi || yaziliyor}
           />
         </View>
@@ -406,6 +471,8 @@ const styles = StyleSheet.create({
   etekSatir: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   atla: { minHeight: hitSlopMin, justifyContent: 'center', paddingHorizontal: space.xs },
   bosluk: { flex: 1 },
+  vadeKutu: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: 2, marginTop: space.sm },
+  mercekKutu: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: space.xs },
 });
 
 // Bilgi amaçlıdır, yatırım tavsiyesi değildir.

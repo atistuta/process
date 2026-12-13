@@ -30,7 +30,8 @@
 // =====================================================================
 
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { hitSlopMin, radius, space, type, useTheme } from '@/theme';
 

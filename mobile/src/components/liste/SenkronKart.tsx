@@ -39,7 +39,8 @@
 // =====================================================================
 
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 
 import {
   bildirimEvreni,

@@ -80,7 +80,7 @@ export function DegisimKart({ sembol, market }: DegisimKartProps) {
     <Card
       title="📏 Period changes"
       subtitle="Intraday · 1D · 1W · 1M · 6M · 1Y — percent and reference price"
-      right={<Pill label="skora girmez" tone="info" glyph={null} size="sm" />}
+      right={<Pill label="not scored" tone="info" glyph={null} size="sm" />}
     >
       <Durum
         durum={durum}

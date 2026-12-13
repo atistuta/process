@@ -76,7 +76,8 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/Metin';
 
 import {
   AZAMI_HABER_SORGU,
@@ -140,6 +141,12 @@ export default function AramaScreen() {
   const olc = useCallback((ham: string) => {
     const sembol = ham.trim().toUpperCase();
     if (!sembol) return;
+    // Sembol biçiminde değilse (boşluk, 5+ harf: "nvidia") düz metni puanlamaz —
+    // alttaki şirket eşleşmelerinden seçtirir.
+    if (!/^[A-Z]{1,5}([.-][A-Z]{1,2})?$/.test(sembol)) {
+      setBildirim('That looks like a company name — pick it from the matches below, or tap Search theme.');
+      return;
+    }
     setSembolSorgu(sembol);
     void aramaHatirla(sembol).then((sonuc) => {
       if (!sonuc.ok) setBildirim(sonuc.mesaj);
@@ -166,7 +173,7 @@ export default function AramaScreen() {
   return (
     <ScreenShell
       title={soz(dil, 'alt.search')}
-      note={'Watchlists hold up to ' + AZAMI_SEMBOL + ' symbols per request (engine contract).'}>
+      note={'Each list holds up to ' + AZAMI_SEMBOL + ' stocks.'}>
       <View>
         {/* First light: cam kapsül alan (48 yük., radius 24, ince çerçeve). */}
         <View style={[styles.srch, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>

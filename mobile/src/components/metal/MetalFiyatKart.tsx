@@ -42,7 +42,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import type { KurSatir, YfinKunye } from '@/api';
 import { Card, OlcumBaslik, OlcumSatiri, Pill } from '@/components';

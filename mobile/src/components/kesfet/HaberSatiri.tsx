@@ -38,7 +38,8 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Metin';
 
 import { type HaberMadde } from '@/api';
 import { Pill } from '@/components';
