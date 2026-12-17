@@ -1,10 +1,5 @@
 {
   "ids": [
-    "https://news.google.com/rss/articles/CBMisAFBVV95cUxQbFg3ZkV4QzdBaTNjLTU0N3lHTUpMWEFETVhtYU9NS2l5QlhfMU0zeV9SLTd4ZTFwbnBGUGFOa29IQ25VMmQ3aXotU1hPRkZHR0szdFQ2RzRCemE4SzNVYS1GRG5oZjh0RHVIU2FiUzJLemdEdlk3TGF3SWdKQi1ZZGk5SFNwS2ZKTU1HNzJZSk85T0tiTlU4VXVVVlVsVkE2R2VlSGIxOVd1MUpjY1U2cA?oc=5",
-    "https://news.google.com/rss/articles/CBMikAJBVV95cUxNSFE4UFNfOU5XNlRlWDJUWS0wZkg3NmE1eTR3YTVna21Rclh5czdfd2gtVE5Oc25kSERHMW1XRDJ0WFcxUW93QzNkLTlzTW04UUlJQ0VnMlJLV2txQk1lT21lSE9rU3MzWW5majFvUkR3eThOMjdyNFJSZGJ3bUJPQmlOZzR4elh5N2VaVExQc1ZmelhCdXNlOXFKM2xXb0txM3I4QTJsZzNFSGd3Q0hSVjY2cWNpc2hwZzZ4T3B5S2xCbXRBMWhjM3VkQXlwM2dCX0dFN1dZa2FUVHl5TE9wUVlmeVlaN2V0bGtoLTJHQmRkZGlHNmJkT2RFVzRRcW5zeTBxcFFfYUt1bUNpX21ZSw?oc=5",
-    "https://news.google.com/rss/articles/CBMiggFBVV95cUxPR2s1bFJ5QVE2SERDMFZxR2xLRHNuek1abFhUcHBETWJSNGU1c3BvZUFRVC1BREExOEhmLVdycklZVHYyMV92akQ0YXQ5UENDLTNxcHFQNU0tQWtoSUlQODlTT2ltZnpnWlFQbkQ0OFhwZE50WkdFaTdHcjR2T2V5ZkpR?oc=5",
-    "https://news.google.com/rss/articles/CBMimAFBVV95cUxQUjB2TmFaQ1BMQnZYS2l5VGZyYzRqTms0Wk4zejdub0FRU3dpMlRQRE9oQW9BbE5jZm9XdzJJem91RldPazBsMDExX0puOThlWGxxOThWYWlLMHJCN3U2eVk5eEpLZkxZMXpyZDJrN2Rhd2JYWXNBcE5sU1kwY0FzSkxOcGdvTmFUM1RBb0NNOG1tMmdkUHNiRg?oc=5",
-    "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZXo1WmVocV9IbkdIdzN1WGNPV09taXlDdGpPVUFCLWMtQXgyWGlaZXNfV0I2S2JjS25iMk1rdmlwcjRuMFpQbkFlWlgydzZvSlBkTE9mOE53aW5Vckd6NmRDT2xKcW5iOHI2SVlNdk9NQ2JpdlY2NlZEcEdtUDVkVGVNRlUyOFQzNmU3blBRcWloYXJSZkc0eFNZVlFiVnZMd1VPVjVkSQ?oc=5",
     "https://news.google.com/rss/articles/CBMilAFBVV95cUxNT0h6NVNzbHNpZnpheFk4ZEhUTTFJVzd4U2hWUXNfaUUtTlUybTFyRGxqUWc4WGVTMklnMWVfY0xyQjUtUmFYcDJXdGd2NEhkdEYyRXU1TUJyVlZKcjZXLUVSOTdMd3E5SWJTTHZSc096VER4Wk1GWHV1cTZtWjk5YXFtRmp2bEZ1clNUbXgyNU1xZWJW?oc=5",
     "https://news.google.com/rss/articles/CBMimAFBVV95cUxQbTNVTmJUcmZjdmpCZFMzdVZObFBqY1BIME4wLWtDUC1CMGFZZTRQaUd3aFBfZEFqUXNyLXFabThtQzUzdVFsbVg3VXlxZ2kxT3pQNWp1T2lHNV8tbThXM19YRkVIaWxjV3J5a2xlTUJTc1lUcnlXVDJYM2pvRElXR2tRbXVCbHhBWHAyTmx5TjBTMzNLenBGQQ?oc=5",
     "https://news.google.com/rss/articles/CBMif0FVX3lxTE5FZDg2cmo2QjdsVEFuWXg4dzVraHVNRjRpcnJQY0RYRmFsUmlfdVFNTzFfbTBpXzZ0NGl1cnhaVGFwcTA1My1PejJ5NXpRN3d2ZmUwSzdHVXhJT1VhMTdiR2tLU3pPd0ZNNTNiWV9zR09hdWxZZFB1XzhaWHk2UDg?oc=5",
@@ -999,7 +994,12 @@
     "https://www.cnbc.com/2026/12/17/stellantis-stla-market-value-renault-autos.html",
     "https://www.cnbc.com/2026/12/17/tim-scott-lutnick-chip-exports-china.html",
     "https://news.google.com/rss/articles/CBMiugFBVV95cUxNX0VRTVA0NjdsVk5CSUdmNXc1QlBWTjJ0a0FPNDk4b2Z2VW9kbEZqNWVqUUVTRjBhMFM5alhtNk8zakRTQjZUeXl6UWdQNGs4TjlsOHpURkQ1LW9kN3Y2N0xRYmJEU3NFWHN0UFd4dkVtdEU5OWl",
-    "https://news.google.com/rss/articles/CBMirwFBVV95cUxNSGRSNFdneFJnX0JsdWlCZXg4WkY3c0F2cXg5Ynh0YlRfWGNQRHpZZ0VRMWVCUFE0S2lYZ0VrWjZueFBJMnBOMWxFYXVuNG5EZUt0R2FINFhuSlkxZTFoNXZUSEhyX1B6VkhSZGRpYTA4MFlRc2t"
+    "https://news.google.com/rss/articles/CBMirwFBVV95cUxNSGRSNFdneFJnX0JsdWlCZXg4WkY3c0F2cXg5Ynh0YlRfWGNQRHpZZ0VRMWVCUFE0S2lYZ0VrWjZueFBJMnBOMWxFYXVuNG5EZUt0R2FINFhuSlkxZTFoNXZUSEhyX1B6VkhSZGRpYTA4MFlRc2t",
+    "https://www.cnbc.com/2026/12/17/stellantis-stla-stock-capital-raise.html",
+    "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
+    "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
+    "https://news.google.com/rss/articles/CBMivAFBVV95cUxQU1J5RFZvdEY2V2hXY1B6ZHdPME1qeVZzcDdidHRSQ290ZExoUW8ybWgtV2lJc3AtQWducGpDVHpFZFEyTmI0QkxXTnQ4aExPVldyemViOWN0WXcyTm9SODVUZVVjeVRpc0RIWGx4UHlZMlR0Y3Z",
+    "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQV1BYMGprSGItLWlBeUR5SUNWWkt1UUJ5T3MxZUpENG8xNXVrSDBfSnVrb21SSXpLUUVxNmRmZHExSmtJaU05NkUyYXZpNnFJVjRhVlhRMUN4VGJLNHdNZDRISS01LWlBQm5PeGU4Z2pGa0tGV0R"
   ],
   "nabizKod": "hawk"
 }
