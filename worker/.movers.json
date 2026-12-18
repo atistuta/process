@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "levels": {
-    "NVDA.US": 3,
     "MSFT.US": 1,
+    "NVDA.US": 3,
     "AMZN.US": 1,
     "GOOGL.US": 1
   }
