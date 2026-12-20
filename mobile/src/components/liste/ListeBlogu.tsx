@@ -80,10 +80,10 @@ import {
   type ListeKaydi,
   type ListeOge,
 } from '@/api/liste';
-import { Card, Durum, Dugme, OlcumEksikRozet, Pill } from '@/components';
+import { Durum, Dugme, OlcumEksikRozet, Pill } from '@/components';
 import { formatPercent, formatPrice, listeAdiGoster } from '@/lib/format';
 import { hisseAc } from '@/lib/gezinme';
-import { hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
+import { gutter, hitSlopMin, numeric, radius, space, type, useTheme } from '@/theme';
 
 export type ListeBloguProps = {
   /** Yerel depodaki liste kaydı (api/depo.ts). */
@@ -200,21 +200,35 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
     void sozu.then((s) => setBildirim(s.ok ? null : (s.mesaj ?? 'Could not save.')));
   };
 
+  const sayiMetni = kayit.items.length + (kayit.items.length === 1 ? ' stock' : ' stocks');
+
+  // KAPALI KUTU (2026-12-20, kullanıcı isteği): listeler sekmede ÖN
+  // PLANDA ve KAPALI duruyor. Başlık satırının tamamı dokunulabilir;
+  // açılınca fiyat turu başlıyor (yukarıdaki `etkin: acik` kuralı).
   return (
-    <Card
-      title={listeAdiGoster(kayit.name)}
-      subtitle={kayit.items.length + (kayit.items.length === 1 ? ' stock' : ' stocks')}
-      right={
-        <Dugme
-          label={acik ? 'Hide' : 'Show'}
-          size="sm"
-          variant="outline"
-          tone="neutral"
-          onPress={() => setAcik((v) => !v)}
-        />
-      }>
+    <View
+      style={[
+        styles.kutu,
+        { backgroundColor: colors.bgCard, borderColor: acik ? colors.vurgu : colors.border },
+      ]}>
+      <Pressable
+        onPress={() => setAcik((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: acik }}
+        accessibilityLabel={listeAdiGoster(kayit.name) + ', ' + sayiMetni + (acik ? ', open' : ', closed')}
+        style={({ pressed }) => [styles.baslik, pressed && { opacity: 0.6 }]}>
+        <View style={styles.baslikMetin}>
+          <Text style={[type.heading, { color: colors.text }]} numberOfLines={1}>
+            {listeAdiGoster(kayit.name)}
+          </Text>
+          <Text style={[type.micro, { color: colors.textDim }]} numberOfLines={1}>
+            {sayiMetni + (evreneDahil ? '' : ' · not in universe')}
+          </Text>
+        </View>
+        <Text style={[type.heading, { color: colors.textDim }]}>{acik ? '\u2303' : '\u2304'}</Text>
+      </Pressable>
       {acik ? (
-        <>
+        <View style={styles.govde}>
           {/* EVRENE DAHİL — web'in kutucuğu (app.js:7998). Yazıcı ölçüldü:
               `listeEvreneAl` (api/depo.ts:974). Renk tek ayırt edici
               değil: durum METİNLE de yazılıyor. */}
@@ -462,9 +476,9 @@ export function ListeBlogu({ kayit, varsayilan = false }: ListeBloguProps) {
               ))}
             </>
           )}
-        </>
+        </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -598,6 +612,22 @@ function DonemYuzdesi({
 }
 
 const styles = StyleSheet.create({
+  kutu: {
+    borderRadius: radius.lg + 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
+  },
+  baslik: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: hitSlopMin + 16,
+    paddingHorizontal: gutter,
+    paddingVertical: space.md,
+  },
+  baslikMetin: { flex: 1, gap: space.xxs },
+  govde: { gap: space.md, paddingHorizontal: gutter, paddingBottom: space.lg },
   anahtarSatir: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   anahtarMetin: { flex: 1, gap: space.xxs },
   eylemler: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },

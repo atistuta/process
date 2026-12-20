@@ -94,7 +94,7 @@ export function YeniListeKart({ mevcutSayi }: YeniListeKartProps) {
       {bildirim ? <Text style={[type.small, { color: colors.negative }]}>{bildirim}</Text> : null}
       {tamam ? <Text style={[type.small, { color: colors.positive }]}>{tamam}</Text> : null}
       <Text style={[type.micro, { color: colors.textFaint }]}>
-        Lists are saved on this device. Each list holds up to 8 stocks.
+        Lists are saved on this device. Add as many stocks as you like.
       </Text>
     </Card>
   );

@@ -2,7 +2,8 @@
 //  İZLEME KARTI + ENDEKS KUTULARI — First light / Lists   (2026-12-06)
 // ---------------------------------------------------------------------
 //  NE: önizleme `lists()` ekranının üst yarısı:
-//   • 2 endeks kutusu (S&P 500, Nasdaq) — ad · değer · 1G yüzde
+//   • 6 endeks kutusu, 3×2 (S&P 500, Nasdaq, Dow, VIX, Gold, Bitcoin)
+//     — ad · değer · 1G yüzde (2026-12-20)
 //   • izleme kartı (radius 24): mono sembol · 64×28 kıvılcım · fiyat +
 //     yüzde hapı
 //
@@ -31,13 +32,28 @@ import { aile, numeric, useTheme } from '@/theme';
 /** Uç sınırı: /api/degisim tek turda en çok 12 sembol. */
 const AZAMI = 12;
 
+// 2026-12-20 (kullanıcı isteği): 6 kutu, 3×2 ızgara. `usd` yalnız
+// GERÇEK dolar fiyatlarında ($ işareti): altın vadeli ve BTC-USD.
+// Endeksler ve VIX PUAN — onlara $ basmak yanlış birim olurdu.
+// Fiyatlar zaten USD tabanlı (ABD piyasası); TL çevrimi yok.
 const ENDEKSLER = [
-  { sym: '^GSPC', ad: 'S&P 500' },
-  { sym: '^IXIC', ad: 'Nasdaq' },
+  { sym: '^GSPC', ad: 'S&P 500', usd: false },
+  { sym: '^IXIC', ad: 'Nasdaq', usd: false },
+  { sym: '^DJI', ad: 'Dow', usd: false },
+  { sym: '^VIX', ad: 'VIX', usd: false },
+  { sym: 'GC=F', ad: 'Gold', usd: true },
+  { sym: 'BTC-USD', ad: 'Bitcoin', usd: true },
 ] as const;
 
-function satirBul(satirlar: DegisimSatir[], sym: string, i: number): DegisimSatir | undefined {
-  return satirlar.find((s) => s.symbol === sym || s.ysym === sym) ?? satirlar[i];
+// Dow AYRI istek: uç tek bilinmeyen sembolde TÜM isteği 400 ile
+// reddediyor; `^DJI` sözlüğe eklenip yayına çıkana kadar o kutu "—",
+// diğer beşi etkilenmez.
+const AYRI = new Set<string>(['^DJI']);
+
+// Sıra yedeği YOK: istek parçalı olduğundan `satirlar[i]` başka
+// sembolün satırı olabilir — eşleşmeyen kutu "—" kalır.
+function satirBul(satirlar: DegisimSatir[], sym: string): DegisimSatir | undefined {
+  return satirlar.find((s) => s.symbol === sym || s.ysym === sym);
 }
 
 function yon(v: number | null | undefined): 'pos' | 'neg' | null {
@@ -45,24 +61,30 @@ function yon(v: number | null | undefined): 'pos' | 'neg' | null {
   return v > 0 ? 'pos' : 'neg';
 }
 
-/** Endeks kutuları — 3 sütun ızgaranın ölçülen iki hücresi. */
+/** Endeks kutuları — 3×2 ızgara. */
 export function EndeksKutulari() {
   const { colors } = useTheme();
   const cagri = useCallback(
     (signal: AbortSignal) =>
       fetchDegisim(
-        ENDEKSLER.map((e) => e.sym),
+        ENDEKSLER.filter((e) => !AYRI.has(e.sym)).map((e) => e.sym),
         { donemler: ['gunluk'], signal },
       ),
     [],
   );
+  const cagriAyri = useCallback(
+    (signal: AbortSignal) => fetchDegisim([...AYRI], { donemler: ['gunluk'], signal }),
+    [],
+  );
   const { veri } = useIstek(cagri, 'endeks-kutu');
-  const satirlar = veri?.satirlar ?? [];
+  const { veri: veriAyri } = useIstek(cagriAyri, 'endeks-kutu-ayri');
+  const satirlar = [...(veri?.satirlar ?? []), ...(veriAyri?.satirlar ?? [])];
 
   return (
     <View style={styles.kutular}>
-      {ENDEKSLER.map((e, i) => {
-        const s = satirBul(satirlar, e.sym, i);
+      {ENDEKSLER.map((e) => {
+        const s = satirBul(satirlar, e.sym);
+        const para = e.usd ? 'USD' : null;
         const ok = s?.ok === true;
         const pct = ok ? s?.chg1dPct : null;
         const y = yon(pct);
@@ -70,7 +92,7 @@ export function EndeksKutulari() {
           <View
             key={e.sym}
             accessible
-            accessibilityLabel={`${e.ad} ${formatPrice(ok ? s?.price : null)} ${formatPercent(pct)}`}
+            accessibilityLabel={`${e.ad} ${formatPrice(ok ? s?.price : null, para)} ${formatPercent(pct)}`}
             style={[styles.kutu, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
             <Text style={[styles.kutuAd, { color: colors.textDim }]} numberOfLines={1}>
               {e.ad}
@@ -80,7 +102,7 @@ export function EndeksKutulari() {
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.7}>
-              {formatPrice(ok ? s?.price : null)}
+              {formatPrice(ok ? s?.price : null, para)}
             </Text>
             <Text
               style={[
@@ -163,7 +185,7 @@ export function IzlemeKarti({ liste }: IzlemeKartiProps) {
   return (
     <View style={[styles.kart, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>
       {semboller.map((sym, i) => {
-        const s = satirBul(satirlar, sym, i);
+        const s = satirBul(satirlar, sym);
         const ok = s?.ok === true;
         const fiyat = ok ? s?.price : null;
         const pct = ok ? s?.chg1dPct : null;
@@ -203,9 +225,11 @@ export function IzlemeKarti({ liste }: IzlemeKartiProps) {
 }
 
 const styles = StyleSheet.create({
-  kutular: { flexDirection: 'row', gap: 8 },
+  kutular: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   kutu: {
-    flex: 1,
+    // 3 sütun: (100% - 2×8 boşluk) / 3 — flexBasis yüzdesi + grow.
+    flexGrow: 1,
+    flexBasis: '30%',
     maxWidth: '33.33%',
     padding: 12,
     borderRadius: 16,

@@ -128,6 +128,7 @@ import {
   type SahiplerPazar,
   type SahiplerResponse,
   type ScoreErrorBody,
+  type Sayac,
   type ScoreResponse,
   type SektorResponse,
   type SiraKip,
@@ -748,7 +749,95 @@ export async function fetchScore(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<ScoreResponse>> {
-  return sembolUcu<ScoreResponse>("score", symbols, options);
+  return parcaliSembolUcu<ScoreResponse>("score", symbols, options);
+}
+
+// ---------------------------------------------------------------------
+//  PARÇALI ÇAĞRI — liste 8'i aşınca (2026-12-20)
+// ---------------------------------------------------------------------
+//  NEDEN: listelerde hisse sınırı kalktı, ama uç tek istekte en çok
+//  AZAMI_SEMBOL skorluyor ve aşımı reddediyor (sunucu sınırı DEĞİŞMEDİ).
+//  Liste 8'lik parçalara bölünüp paralel soruluyor, cevaplar birleşiyor:
+//  sonuclar/atlanan art arda, `tam` = her parça tam VE düşen parça yok.
+//  Düşen parçanın sembolleri `atlanan`a yazılıyor — sessizce kaybolmaz.
+//  Hepsi düşerse ilk hata döner (tek istekteki davranışın aynısı).
+//  8 ve altı: eski yol, tek istek, birebir aynı.
+// ---------------------------------------------------------------------
+function parcalara<T>(dizi: T[], boy: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < dizi.length; i += boy) out.push(dizi.slice(i, i + boy));
+  return out;
+}
+
+function tekillestir(symbols: string[]): string[] {
+  const gorulen = new Set<string>();
+  const out: string[] = [];
+  for (const ham of symbols) {
+    const s = String(ham ?? "").trim().toUpperCase();
+    if (!s || gorulen.has(s)) continue;
+    gorulen.add(s);
+    out.push(s);
+  }
+  return out;
+}
+
+async function parcaliSembolUcu<T extends ScoreResponse | RecommendResponse>(
+  uc: "score" | "recommend",
+  symbols: string[],
+  options: ScoreOptions = {},
+): Promise<ApiResult<T>> {
+  const liste = tekillestir(symbols);
+  if (symbols.length <= AZAMI_SEMBOL) return sembolUcu<T>(uc, symbols, options);
+  if (liste.length <= AZAMI_SEMBOL) return sembolUcu<T>(uc, liste, options);
+
+  const parcalar = parcalara(liste, AZAMI_SEMBOL);
+  const sonuclar = await Promise.all(
+    parcalar.map((p) => sembolUcu<T>(uc, p, options)),
+  );
+  const ilkIyi = sonuclar.find((r) => r.ok);
+  if (!ilkIyi || !ilkIyi.ok) return sonuclar[0];
+
+  const birlesik = { ...ilkIyi.data } as T;
+  const satirlar: unknown[] = [];
+  const atlanan: string[] = [];
+  let tam = true;
+  let ms = 0;
+  sonuclar.forEach((r, i) => {
+    if (r.ok) {
+      satirlar.push(...r.data.sonuclar);
+      atlanan.push(...(r.data.atlanan ?? []));
+      tam = tam && r.data.tam;
+      ms = Math.max(ms, r.data.ms ?? 0);
+    } else {
+      atlanan.push(...parcalar[i]);
+      tam = false;
+    }
+  });
+  (birlesik as { sonuclar: unknown[] }).sonuclar = satirlar;
+  birlesik.atlanan = atlanan;
+  birlesik.istenen = liste.length;
+  birlesik.tam = tam;
+  birlesik.ms = ms;
+  // Sayaç yalnız ilk parçadan kalırsa "eksik ölçüm" künyesi diğer
+  // parçaların kesintisini saklar — sayılar parçalar üzerinden toplanır.
+  const sayaclar = sonuclar
+    .map((r) => (r.ok ? (r.data as { sayac?: Sayac }).sayac : undefined))
+    .filter((s): s is Sayac => !!s);
+  if (sayaclar.length) {
+    const top = (f: (s: Sayac) => number | undefined) =>
+      sayaclar.reduce((a, s) => a + (f(s) ?? 0), 0);
+    (birlesik as { sayac?: Sayac }).sayac = {
+      yahoo: { istek: top((s) => s.yahoo?.istek), kesinti: top((s) => s.yahoo?.kesinti) },
+      sec: {
+        istek: top((s) => s.sec?.istek),
+        yok: top((s) => s.sec?.yok),
+        kesinti: top((s) => s.sec?.kesinti),
+      },
+      bist: { istek: top((s) => s.bist?.istek), kesinti: top((s) => s.bist?.kesinti) },
+      tekrar: top((s) => s.tekrar),
+    };
+  }
+  return { ok: true, data: birlesik };
 }
 
 // ---------------------------------------------------------------------
@@ -842,7 +931,7 @@ export async function fetchRecommend(
   symbols: string[],
   options: ScoreOptions = {},
 ): Promise<ApiResult<RecommendResponse>> {
-  return sembolUcu<RecommendResponse>("recommend", symbols, options);
+  return parcaliSembolUcu<RecommendResponse>("recommend", symbols, options);
 }
 
 /**
@@ -2638,6 +2727,43 @@ export type DegisimOptions = Omit<RequestOptions, "query"> & {
  * dayatmak o sembolleri haksız yere kesmek olurdu.
  */
 export async function fetchDegisim(
+  symbols: string[],
+  options: DegisimOptions = {},
+): Promise<ApiResult<DegisimResponse>> {
+  // Parçalı yol (2026-12-20): liste 12'yi aşınca 12'lik parçalar,
+  // satırlar İSTENEN sırada art arda. Düşen parça satır üretmez →
+  // ekran o hisseye "—" basar (ölçülmeyen sayı basılmaz), `tam` false.
+  const temiz = (symbols ?? []).map((x) => String(x ?? "").trim()).filter(Boolean);
+  if (temiz.length > DEGISIM_AZAMI_SEMBOL) {
+    const parcalar = parcalara(temiz, DEGISIM_AZAMI_SEMBOL);
+    const cevaplar = await Promise.all(
+      parcalar.map((p) => fetchDegisimTek(p, options)),
+    );
+    const ilkIyi = cevaplar.find((r) => r.ok);
+    if (!ilkIyi || !ilkIyi.ok) return cevaplar[0];
+    const data: DegisimResponse = {
+      ...ilkIyi.data,
+      semboller: [],
+      satirlar: [],
+      tam: true,
+      ms: 0,
+    };
+    for (const r of cevaplar) {
+      if (!r.ok) {
+        data.tam = false;
+        continue;
+      }
+      data.semboller.push(...r.data.semboller);
+      data.satirlar.push(...r.data.satirlar);
+      data.tam = data.tam && r.data.tam;
+      data.ms = Math.max(data.ms, r.data.ms ?? 0);
+    }
+    return { ok: true, data };
+  }
+  return fetchDegisimTek(symbols, options);
+}
+
+async function fetchDegisimTek(
   symbols: string[],
   options: DegisimOptions = {},
 ): Promise<ApiResult<DegisimResponse>> {

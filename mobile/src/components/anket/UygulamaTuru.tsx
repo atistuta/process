@@ -43,7 +43,7 @@ const SAYFALAR: Sayfa[] = [
     giris:
       'Nothing is followed by default. Add stocks you care about from Search, or from any stock page, into one or more lists.',
     maddeler: [
-      { ad: 'Lists', acik: 'Group stocks your way: Watchlist, Dividend ideas, AI names… Each list holds up to a fixed number of stocks.' },
+      { ad: 'Lists', acik: 'Group stocks your way: Watchlist, Dividend ideas, AI names… No limit on lists or stocks per list.' },
       { ad: 'Universe', acik: 'Every stock across all your lists, ranked by score. It is the pool Today, Discover and Analysis work on.' },
       { ad: 'Search', acik: 'Type a ticker (AAPL) or a company name and pick from the matches. "Search theme" finds stocks for an idea like "nuclear".' },
     ],

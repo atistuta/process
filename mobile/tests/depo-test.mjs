@@ -61,7 +61,7 @@ const K = {
   yedek: 'sb:lists:goc-yedek',
 };
 
-const { AZAMI_SEMBOL } = await import('../src/api/types.ts');
+const { AZAMI_SEMBOL, AZAMI_LISTE_OGE } = await import('../src/api/types.ts');
 
 // ---------------------------------------------------------------------
 bolum('1. Göç — düz sembol dizisi → adlandırılmış liste şeması');
@@ -195,11 +195,11 @@ bolum('2. Bozuk / yarım kayıt — çökme yok, dürüst bayrak');
 }
 
 // ---------------------------------------------------------------------
-bolum('3. Sınır 8 (AZAMI_SEMBOL) — SEBEPLE reddedilir');
+bolum('3. Liste tavanı (AZAMI_LISTE_OGE) — SEBEPLE reddedilir');
 // ---------------------------------------------------------------------
 
 {
-  const sekiz = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'].map((s) => ({
+  const sekiz = Array.from({ length: AZAMI_LISTE_OGE }, (_, i) => 'A' + (i + 1)).map((s) => ({
     symbol: s,
     market: 'US',
     query: s,
@@ -209,11 +209,12 @@ bolum('3. Sınır 8 (AZAMI_SEMBOL) — SEBEPLE reddedilir');
   });
   await d.listelerDepo.oku();
   esit('uç sözleşmesi 8', AZAMI_SEMBOL, 8);
+  ok('liste tavanı motor sınırından büyük', AZAMI_LISTE_OGE > AZAMI_SEMBOL);
 
   const sonuc = await d.listeyeEkle('dolu', 'tsla');
   esit('dolu listeye ekleme reddedildi', sonuc.ok, false);
   esit('ret SEBEBİ taşınıyor', sonuc.sebep, 'dolu');
-  ok('ret mesajı sınırı ve listeyi söylüyor', /8/.test(sonuc.mesaj) && /Dolu Liste/.test(sonuc.mesaj), sonuc.mesaj);
+  ok('ret mesajı sınırı ve listeyi söylüyor', sonuc.mesaj.includes(String(AZAMI_LISTE_OGE)) && /Dolu Liste/.test(sonuc.mesaj), sonuc.mesaj);
 
   const yineleme = await d.listeyeEkle('dolu', 'a1');
   esit('yineleme sebebi ayrı', yineleme.sebep, 'zaten_var');
@@ -224,7 +225,7 @@ bolum('3. Sınır 8 (AZAMI_SEMBOL) — SEBEPLE reddedilir');
 }
 
 {
-  const dokuz = Array.from({ length: 9 }, (_, i) => ({
+  const dokuz = Array.from({ length: AZAMI_LISTE_OGE + 1 }, (_, i) => ({
     symbol: 'S' + i,
     market: 'US',
     query: 'S' + i,
@@ -233,13 +234,13 @@ bolum('3. Sınır 8 (AZAMI_SEMBOL) — SEBEPLE reddedilir');
     [K.listeler]: JSON.stringify([{ id: 'asan', name: 'Aşan', items: dokuz }]),
   });
   const listeler = await d.listelerDepo.oku();
-  esit('okumada liste 8e budandı', listeler[0].items.length, AZAMI_SEMBOL);
+  esit('okumada liste tavana budandı', listeler[0].items.length, AZAMI_LISTE_OGE);
   esit('budama SESSİZ değil', d.listelerDepo.budandiMi(), true);
 }
 
 {
   const bes = (onek) =>
-    Array.from({ length: 5 }, (_, i) => ({ symbol: onek + i, market: 'US', query: onek + i }));
+    Array.from({ length: AZAMI_LISTE_OGE / 2 + 5 }, (_, i) => ({ symbol: onek + i, market: 'US', query: onek + i }));
   const { d } = await taze({
     [K.listeler]: JSON.stringify([
       { id: 'l1', name: 'Bir', items: bes('P') },
@@ -249,7 +250,7 @@ bolum('3. Sınır 8 (AZAMI_SEMBOL) — SEBEPLE reddedilir');
   });
   await d.listelerDepo.oku();
   const evren = d.evrenSemboller();
-  esit('uç turu başına en çok 8 sembol', evren.semboller.length, AZAMI_SEMBOL);
+  esit('evren tavanda kesildi', evren.semboller.length, AZAMI_LISTE_OGE);
   esit('aşım bildirildi', evren.budandi, true);
   ok(
     'evrene alınmayan liste hiç girmedi',

@@ -84,7 +84,7 @@ import { useSyncExternalStore } from "react";
 
 import { depoCalisiyorMu } from "@/lib/kalici";
 
-import { AZAMI_SEMBOL, WATCHLIST_CODE_BICIM } from "./types";
+import { AZAMI_LISTE_OGE, WATCHLIST_CODE_BICIM } from "./types";
 
 // ---------------------------------------------------------------------
 //  1. ANAHTARLAR — web ile BİREBİR (yukarıdaki ölçüm bloğu)
@@ -465,13 +465,13 @@ function listeKaydiSuz(ham: unknown): ListeKaydi | null {
   if (!nesneMi(ham)) return null;
   const id = metin(ham.id);
   if (!id) return null;
-  // Sınır LİSTE BAŞINA 8: bir liste = bir uç turu (`AZAMI_SEMBOL`,
+  // Sınır yalnız depo tavanı (`AZAMI_LISTE_OGE`); eski not: (`AZAMI_SEMBOL`,
   // api/_girdi.js aşımı kırpmıyor, 400 ile REDDEDİYOR). Birden çok
   // liste olabilir; tek çağrıya 8'den fazla sembol GİTMEZ.
   const { deger: items, budandi } = diziSuz(
     ham.items,
     listeOgeSuz,
-    AZAMI_SEMBOL,
+    AZAMI_LISTE_OGE,
   );
   // İÇ budama DIŞARIYA taşınmalı: öğe atıldığı halde liste sağlam
   // göründüğünde ekran "kayıt tam" derdi — sessiz budama olurdu.
@@ -969,7 +969,7 @@ export async function goc(): Promise<GocSonuc> {
     await hamYaz(DEPO_SURUM_ANAHTAR, String(DEPO_SURUM));
     return { kostu: false, sembol: 0, not: "Record already uses named lists." };
   }
-  const { deger: items } = diziSuz(cozuk, listeOgeSuz, AZAMI_SEMBOL);
+  const { deger: items } = diziSuz(cozuk, listeOgeSuz, AZAMI_LISTE_OGE);
   const yeni: ListeKaydi[] = [
     {
       id: VARSAYILAN_LISTE_ID,
@@ -1235,7 +1235,7 @@ export async function listeleriAktar(ham: unknown): Promise<ListeAktarSonuc> {
 }
 
 /**
- * Listeye sembol ekler. SINIR LİSTE BAŞINA 8 (`AZAMI_SEMBOL`): bir liste
+ * Listeye sembol ekler. SINIR yalnız depo tavanı (`AZAMI_LISTE_OGE`, 2026-12-20); eski not: bir liste
  * tek bir uç turuna karşılık geliyor ve uç nokta aşımı KIRPMIYOR, 400 ile
  * reddediyor (api/_girdi.js, liste.ts:30-33). Birden çok liste olabilir,
  * ama tek çağrıya 8'den fazla sembol gitmez. Aşım SESSİZ DEĞİL: sebep döner.
@@ -1256,16 +1256,16 @@ export async function listeyeEkle(
       mesaj: sembol + " bu listede zaten var.",
     };
   }
-  if (liste.items.length >= AZAMI_SEMBOL) {
+  if (liste.items.length >= AZAMI_LISTE_OGE) {
     return {
       ok: false,
       sebep: "dolu",
       mesaj:
         '"' +
         liste.name +
-        '" is full: the engine measures at most ' +
-        AZAMI_SEMBOL +
-        " tickers per run. Remove one or create a new list.",
+        '" is full (' +
+        AZAMI_LISTE_OGE +
+        " tickers). Remove one or create a new list.",
     };
   }
   const oge: ListeOge = {
@@ -1320,7 +1320,7 @@ export function evrenSemboller(): { semboller: string[]; budandi: boolean } {
       // ABD PİVOTU: BIST (`.IS`) öğesi kayıtta duruyor, SİLİNMEDİ; yalnız
       // evren sorgusuna girmiyor. Geri açmak için bu satırı kaldır.
       if (pazarOf(i.symbol) === "BIST") continue;
-      if (cikti.length >= AZAMI_SEMBOL) {
+      if (cikti.length >= AZAMI_LISTE_OGE) {
         budandi = true;
         return { semboller: cikti, budandi };
       }

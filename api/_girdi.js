@@ -121,6 +121,8 @@ export const ENDEKS_SOZLUGU = Object.freeze({
   '^GSPC': Object.freeze({ sym: '^GSPC', market: 'US', yahoo: '^GSPC' }),
   // NASDAQ Composite. Yahoo: ^IXIC.
   '^IXIC': Object.freeze({ sym: '^IXIC', market: 'US', yahoo: '^IXIC' }),
+  // Dow Jones Industrial Average. Yahoo: ^DJI.
+  '^DJI': Object.freeze({ sym: '^DJI', market: 'US', yahoo: '^DJI' }),
   // Altın ons — COMEX vadeli sürekli sözleşme. Yahoo: GC=F.
   'GC=F': Object.freeze({ sym: 'GC=F', market: 'US', yahoo: 'GC=F' }),
   // BIST 100. Yahoo: XU100.IS — '.IS' ekini MOTOR koyuyor (market BIST),

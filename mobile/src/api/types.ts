@@ -34,6 +34,15 @@ export type Market = 'US' | 'BIST';
 export const AZAMI_SEMBOL = 8;
 
 /**
+ * Bir listede tutulabilecek EN ÇOK hisse (2026-12-20, kullanıcı isteği:
+ * "listedeki hisse sayısında sınırlama olmamalı"). Bu bir ÜRÜN sınırı
+ * değil, depo akıl-sağlığı tavanı: bozuk/şişmiş kaydın telefonu
+ * kilitlemesini önler. Uç turu hâlâ 8'lik — istemci parçalayarak soruyor
+ * (client.ts `parcaliSembolUcu`).
+ */
+export const AZAMI_LISTE_OGE = 500;
+
+/**
  * Dış istek sayacı — `api/_ag.js bosSayac()`. `yok` ile `kesinti` AYRI:
  * `yok` bir veri cevabı (o kalem yok), `kesinti` taşıma hatası.
  */

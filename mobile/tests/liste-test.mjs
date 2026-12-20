@@ -46,7 +46,8 @@ const {
   BASLANGIC_LISTE, cikar, depoHazir, doluMu, ekle,
   kayitBudandiMi, listeAl, normalizeSembol,
 } = await import('../src/api/liste.ts');
-const { AZAMI_SEMBOL } = await import('../src/api/types.ts');
+// Liste sınırı artık AZAMI_LISTE_OGE (depolama tavanı); motor sınırı AZAMI_SEMBOL ayrı.
+const { AZAMI_LISTE_OGE: AZAMI_SEMBOL, AZAMI_SEMBOL: MOTOR_SINIRI } = await import('../src/api/types.ts');
 
 await depoHazir();
 
@@ -69,7 +70,8 @@ ok('normalizeSembol saf: aynı girdi iki kez aynı çıktı',
 // ---------------------------------------------------------------------
 bolum('2. AZAMI_SEMBOL — motor sözleşmesi');
 // ---------------------------------------------------------------------
-esit('sınır 8 (api/score.js AZAMI_SEMBOL ile aynı)', AZAMI_SEMBOL, 8);
+esit('motor sınırı 8 (api/score.js AZAMI_SEMBOL ile aynı)', MOTOR_SINIRI, 8);
+ok('liste sınırı motor sınırından BÜYÜK (istemci parçalıyor)', AZAMI_SEMBOL > MOTOR_SINIRI);
 ok('sınır tam sayı ve pozitif',
   Number.isInteger(AZAMI_SEMBOL) && AZAMI_SEMBOL > 0, `gelen ${AZAMI_SEMBOL}`);
 ok('başlangıç listesi sınırı AŞMIYOR',
@@ -94,10 +96,11 @@ esit('budandi bayrağı yüzeye çıkıyor — dürüstlük notu', kayitBudandiM
 esit('kayıt sınır altında, dolu değil', doluMu(), false);
 
 // ---------------------------------------------------------------------
-bolum('4. Sınır davranışı — 8 kabul, 9. REDDEDİLİYOR');
+bolum('4. Sınır davranışı — sınıra kadar kabul, sonrası REDDEDİLİYOR');
 // ---------------------------------------------------------------------
 // Kayıt 2 sembolle açıldı; sınıra kadar 6 sembol daha eklenecek.
 const DOLDUR = ['MSFT', 'NVDA', 'ASELS.IS', 'GARAN.IS', 'TSLA', 'AMZN'];
+for (let i = 0; KAYIT.length + DOLDUR.length < AZAMI_SEMBOL; i++) DOLDUR.push('T' + i);
 esit('doldurma kümesi sınırı tam kapatıyor', KAYIT.length + DOLDUR.length, AZAMI_SEMBOL);
 
 let hepsiKabul = true;

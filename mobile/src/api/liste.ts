@@ -27,7 +27,8 @@
 //  değil. Bu satırlardaki her SAYI uçtan geliyor; liste boş olsaydı
 //  ekranlar "veri yok" gösterir ve motor bağlantısı hiç ölçülemezdi.
 //
-//  NEDEN SINIR 8: motor sözleşmesi (`AZAMI_SEMBOL`, api/_girdi.js). Uç
+//  (2026-12-20: sınır kalktı → AZAMI_LISTE_OGE depo tavanı; istekler
+//  client.ts'de 8'lik parçalara bölünüyor.) ESKİ NOT — NEDEN SINIR 8: motor sözleşmesi (`AZAMI_SEMBOL`, api/_girdi.js). Uç
 //  nokta aşımı kırpmıyor, 400 ile reddediyor. Depo 8'den fazlasını kabul
 //  ederse ekran topluca "çok sembol" hatası gösterirdi; bu yüzden ekleme
 //  sınırda SESSİZCE başarısız olmuyor, `ekle()` sebep döndürüyor.
@@ -53,7 +54,7 @@ import {
   listeYenidenAdlandir as depoListeYenidenAdlandir,
   VARSAYILAN_LISTE_ID,
 } from "./depo";
-import { AZAMI_SEMBOL } from "./types";
+import { AZAMI_LISTE_OGE } from "./types";
 
 /**
  * Başlangıç listesi — iki pazardan karışık, BİLEREK.
@@ -213,14 +214,12 @@ export function ekle(ham: string): EkleSonuc {
       mesaj: sembol + " listede zaten var.",
     };
   }
-  if (liste.length >= AZAMI_SEMBOL) {
+  if (liste.length >= AZAMI_LISTE_OGE) {
     return {
       ok: false,
       sebep: "dolu",
       mesaj:
-        "List is full: the engine measures at most " +
-        AZAMI_SEMBOL +
-        " tickers per run. Remove one first.",
+        "List is full (" + AZAMI_LISTE_OGE + " tickers). Remove one first.",
     };
   }
   liste = [...liste, sembol];
@@ -238,7 +237,7 @@ export function cikar(ham: string): void {
 }
 
 export function doluMu(): boolean {
-  return liste.length >= AZAMI_SEMBOL;
+  return liste.length >= AZAMI_LISTE_OGE;
 }
 
 /** Ekranların okuma yolu. Liste değişince abone ekranlar yeniden çizilir. */
@@ -264,7 +263,7 @@ export function useListe(): string[] {
 //  değişiklikten sonra DÜZ görünümü tazeliyor. Böylece iki görünüm
 //  aynı kaydı gösteriyor, ikinci bir kayıt açılmıyor.
 //
-//  SINIR: liste başına 8 (`AZAMI_SEMBOL`) — bir liste = bir uç turu.
+//  SINIR: depo tavanı `AZAMI_LISTE_OGE` (2026-12-20; eskiden 8).
 //  Birden çok liste olabilir, ama tek çağrıya 8'den fazla sembol gitmez.
 //  Gerekçe ve reddin sebebi `api/depo.ts:listeyeEkle` içinde.
 // ---------------------------------------------------------------------

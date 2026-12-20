@@ -81,7 +81,6 @@ import { Text, TextInput } from '@/components/Metin';
 
 import {
   AZAMI_HABER_SORGU,
-  AZAMI_SEMBOL,
   aramaHatirla,
   aramalarDepo,
   ekle,
@@ -173,7 +172,7 @@ export default function AramaScreen() {
   return (
     <ScreenShell
       title={soz(dil, 'alt.search')}
-      note={'Each list holds up to ' + AZAMI_SEMBOL + ' stocks.'}>
+      note="Add to any list — no limit per list.">
       <View>
         {/* First light: cam kapsül alan (48 yük., radius 24, ince çerçeve). */}
         <View style={[styles.srch, { backgroundColor: colors.bgCard, borderColor: colors.border }]}>

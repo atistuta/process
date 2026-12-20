@@ -37,7 +37,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { AZAMI_SEMBOL } from '@/api/types';
+import { AZAMI_LISTE_OGE } from '@/api/types';
 
 /** Web ile AYNI anahtar (app.js:1892 `LISTS_LS_KEY`). */
 export const DEPO_ANAHTAR = 'sb:lists';
@@ -107,9 +107,9 @@ function kayitSuz(ham: unknown): { semboller: string[]; budandi: boolean } {
         continue;
       }
       if (cikti.includes(s)) continue;
-      if (cikti.length >= AZAMI_SEMBOL) {
-        // Motor turu başına sınır 8 (AZAMI_SEMBOL). Fazlası uçtan 400
-        // dönerdi; sessizce kesip kullanıcıya NOT ediyoruz.
+      if (cikti.length >= AZAMI_LISTE_OGE) {
+        // 2026-12-20: motorun 8 sınırı istemcide parçalanıyor (client.ts);
+        // burada yalnız depo tavanı var. Fazlası kesilir ve NOT edilir.
         budandi = true;
         break;
       }

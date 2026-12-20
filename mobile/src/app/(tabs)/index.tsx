@@ -27,6 +27,8 @@
 //  ya da bir kaydırma payında. Ölçülebilir kazanç yok, karşılığında yeni
 //  bir native bağımlılık + Expo Go dışı derleme borcu var. KURULMADI.
 //  Sınır artarsa (ör. ücretli katmanda 50 sembol) karar yeniden ölçülür.
+//  2026-12-20: liste sınırı kalktı (istekler 8'lik parçalı). Uzun
+//  listede FlashList kararı YENİDEN ÖLÇÜLMELİ — henüz ölçülmedi.
 //
 //  KALICILIK (FAZ 3, KAPANDI): liste cihazda saklanıyor — `lib/kalici.ts`
 //  (AsyncStorage, web'le aynı `sb:lists` anahtarı/şekli). Uygulama
@@ -70,7 +72,6 @@ import { ProfilKart } from '@/components/anket';
 import {
   EndeksKutulari,
   GundemKart,
-  IzlemeKarti,
   ListelerKart,
 } from '@/components/liste';
 import { formatPrice, formatScore } from '@/lib/format';
@@ -206,10 +207,10 @@ export default function EvrenScreen() {
         />
       ) : (
         <View style={styles.altlik}>
-          {/* FIRST LIGHT (2026-12-06): önizleme `lists()` üst yarısı —
-              endeks kutuları + izleme kartı. Ölçülmeyen alan "—". */}
+          {/* 2026-12-20 (kullanıcı isteği): üstte 6 endeks kutusu, hemen
+              altında listeler kapalı kutular hâlinde. Hisseler doğrudan
+              gösterilmiyor (izleme kartı kaldırıldı; dosya duruyor). */}
           <EndeksKutulari />
-          {hazir ? <IzlemeKarti liste={liste} /> : null}
 
           {/* ŞERİT F7: web'in `renderLists`/`renderListBlock` yüzeyi —
               adlandırılmış listeler, evren anahtarı, ekle/çıkar/sil.

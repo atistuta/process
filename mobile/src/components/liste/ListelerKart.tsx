@@ -22,6 +22,7 @@
 //  Bilgi amaçlıdır, yatırım tavsiyesi değildir.
 // =====================================================================
 
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Metin';
 
@@ -40,9 +41,12 @@ export function ListelerKart() {
   const { colors } = useTheme();
   const hazir = useHazir();
   const listeler = useListeler();
-  // Evren budandı mı? ÖLÇÜLMÜŞ gerçek: depo 8 sembolden sonrasını
-  // kesiyor (api/depo.ts:evrenSemboller). Kullanıcı bunu bilmeli.
-  const evren = hazir ? evrenSemboller() : null;
+  // Evren sayısı başlıkta (2026-12-20: 8 sınırı kalktı, budama uyarısı
+  // gereksiz; depo tavanı AZAMI_LISTE_OGE).
+  // `listeler` bağımlılığı BİLİNÇLİ: argümansız çağrıyı React Compiler
+  // yalnız `hazir`a göre önbelleğe alıyordu (ölçüldü: 3 liste · 0 evren).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const evren = useMemo(() => (hazir ? evrenSemboller() : null), [hazir, listeler]);
 
   if (!hazir) {
     return (
@@ -54,28 +58,18 @@ export function ListelerKart() {
 
   return (
     <View style={styles.kab}>
-      <Card
-        title="My lists"
-        subtitle={
-          evren ? evren.semboller.length + ' stocks in your universe' : 'Universe not loaded'
-        }>
-        {listeler.length === 0 ? (
-          <Text style={[type.small, { color: colors.textDim }]}>
-            No lists yet. Create one below.
-          </Text>
-        ) : (
-          <Text style={[type.small, { color: colors.textDim }]}>
-            {listeler.length +
-              (listeler.length === 1 ? ' list' : ' lists') +
-              ' saved. Open a list to load prices.'}
-          </Text>
-        )}
-        {evren && evren.budandi ? (
-          <Text style={[type.micro, { color: colors.vurgu }]}>
-            Universe capped at 8 stocks: the engine scores up to 8 per run; the rest are left out.
-          </Text>
-        ) : null}
-      </Card>
+      {/* 2026-12-20: üstte kart YOK — listeler doğrudan, kapalı kutular
+          hâlinde alt alta. Başlık yalnız bölüm etiketi. */}
+      <View style={styles.baslik}>
+        <Text style={[type.sectionHeader, { color: colors.text }]}>My lists</Text>
+        <Text style={[type.micro, { color: colors.textDim }]}>
+          {(listeler.length === 1 ? '1 list' : listeler.length + ' lists') +
+            (evren ? ' · ' + evren.semboller.length + ' stocks in universe' : '')}
+        </Text>
+      </View>
+      {listeler.length === 0 ? (
+        <Text style={[type.small, { color: colors.textDim }]}>No lists yet. Create one below.</Text>
+      ) : null}
 
       {listeler.map((kayit) => (
         <ListeBlogu key={kayit.id} kayit={kayit} varsayilan={kayit.id === VARSAYILAN_LISTE_ID} />
@@ -95,4 +89,11 @@ export function ListelerKart() {
 
 const styles = StyleSheet.create({
   kab: { gap: space.sm },
+  baslik: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space.sm,
+    marginTop: space.sm,
+  },
 });
