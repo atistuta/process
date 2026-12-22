@@ -1,4 +1,16 @@
 {
   "date": "2026-12-22",
-  "levels": {}
+  "levels": {
+    "QTUM.US": -1,
+    "ARKG.US": -1,
+    "NVDA.US": -1,
+    "TSM.US": -1,
+    "AVGO.US": -1,
+    "ASML.US": -1,
+    "KLAC.US": -2,
+    "GEV.US": -1,
+    "IONQ.US": -3,
+    "MP.US": 4,
+    "VRT.US": -2
+  }
 }
